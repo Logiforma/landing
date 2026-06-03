@@ -128,7 +128,7 @@ onMounted(() => setupScrollAnimations())
             If you have questions about this Privacy Policy or wish to exercise your rights, contact us at:
           </p>
           <address>
-            Logiforma<br />
+            Logiforma Private Limited,<br />
             WeWork - Manyata Redwood,<br />
             9th Floor, Block D3, Manyata Tech Park,<br />
             Bangalore - 560045, Karnataka, India

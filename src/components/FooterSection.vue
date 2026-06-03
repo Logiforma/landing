@@ -29,7 +29,7 @@ const links = {
         <div class="footer-brand">
           <RouterLink to="/" class="footer-logo-link">
             <img
-              src="/logo-transparent/Logo%20-%20Light.png"
+              src="/logo-transparent/Logo%20-%20Text%20-%20Light.png"
               alt="Logiforma"
               class="footer-logo"
             />
@@ -39,6 +39,7 @@ const links = {
             from schools to supply chains.
           </p>
           <address class="footer-address">
+            Logiforma Private Limited,<br />
             WeWork — Manyata Redwood, 9th Floor, Block D3,<br />
             Manyata Tech Park, Bangalore — 560045, India
           </address>
@@ -99,7 +100,7 @@ const links = {
 }
 
 .footer-logo {
-  height: 100px;
+  height: 28px;
   width: auto;
   margin-bottom: 20px;
 }
