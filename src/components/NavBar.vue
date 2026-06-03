@@ -5,21 +5,29 @@ import { RouterLink, useRoute } from 'vue-router'
 const route = useRoute()
 const scrolled = ref(false)
 const mobileOpen = ref(false)
+const productsOpen = ref(false)
 
 const navLinks = [
-  { name: 'Home', path: '/' },
+  { name: 'Products', path: '/products' },
   { name: 'About', path: '/about' },
-  { name: 'Services', path: '/services' },
   { name: 'Pricing', path: '/pricing' },
   { name: 'Contact', path: '/contact' },
 ]
 
+const products = [
+  { name: 'Campus', desc: 'ERP for schools, colleges & universities', path: '/products/campus' },
+  { name: 'ChannelPilot', desc: 'Channel planning for Infor M3', path: '/products/channelpilot' },
+  { name: 'Workforce', desc: 'Modern HR & people operations', path: '/products/workforce' },
+  { name: 'Nexus', desc: 'Connective tissue for enterprise data', path: '/products/nexus' },
+]
+
 function onScroll() {
-  scrolled.value = window.scrollY > 20
+  scrolled.value = window.scrollY > 12
 }
 
 function closeMobile() {
   mobileOpen.value = false
+  productsOpen.value = false
 }
 
 onMounted(() => {
@@ -33,26 +41,46 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <nav class="navbar" :class="{ scrolled }">
+  <header class="navbar" :class="{ scrolled }">
     <div class="container nav-inner">
       <RouterLink to="/" class="nav-logo" @click="closeMobile">
-        <img src="/logo-transparent/Logo%20-%20Text%20-%20Dark.png" alt="Logiforma" class="logo-img" />
+        <img
+          src="/logo-transparent/Logo%20-%20Text%20-%20Light.png"
+          alt="Logiforma"
+          class="logo-img"
+          width="140"
+          height="32"
+        />
       </RouterLink>
 
-      <button
-        class="mobile-toggle"
-        :class="{ active: mobileOpen }"
-        @click="mobileOpen = !mobileOpen"
-        aria-label="Toggle navigation"
-      >
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
+      <nav class="desktop-links" aria-label="Primary">
+        <div
+          class="nav-item nav-item-dropdown"
+          @mouseenter="productsOpen = true"
+          @mouseleave="productsOpen = false"
+        >
+          <RouterLink to="/products" class="nav-link" :class="{ active: route.path.startsWith('/products') }">
+            Products
+            <span class="caret" aria-hidden="true">▾</span>
+          </RouterLink>
+          <Transition name="dropdown">
+            <div v-if="productsOpen" class="dropdown">
+              <RouterLink
+                v-for="p in products"
+                :key="p.name"
+                :to="p.path"
+                class="dropdown-item"
+                @click="productsOpen = false"
+              >
+                <span class="dropdown-name">{{ p.name }}</span>
+                <span class="dropdown-desc">{{ p.desc }}</span>
+              </RouterLink>
+            </div>
+          </Transition>
+        </div>
 
-      <div class="nav-links desktop-links">
         <RouterLink
-          v-for="link in navLinks"
+          v-for="link in navLinks.slice(1)"
           :key="link.path"
           :to="link.path"
           class="nav-link"
@@ -60,30 +88,58 @@ onUnmounted(() => {
         >
           {{ link.name }}
         </RouterLink>
-        <RouterLink to="/contact" class="btn btn-primary nav-cta">
-          Get Started
-        </RouterLink>
-      </div>
-    </div>
-  </nav>
 
-  <!-- Mobile full-screen overlay -->
+        <RouterLink to="/contact" class="btn btn-accent nav-cta">
+          Get a demo
+        </RouterLink>
+      </nav>
+
+      <button
+        class="mobile-toggle"
+        :class="{ active: mobileOpen }"
+        @click="mobileOpen = !mobileOpen"
+        aria-label="Toggle navigation"
+        :aria-expanded="mobileOpen"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
   <Transition name="overlay">
     <div v-if="mobileOpen" class="mobile-overlay" @click.self="closeMobile">
       <div class="overlay-panel">
-        <button class="overlay-close" @click="closeMobile" aria-label="Close menu">✕</button>
-        <RouterLink
-          v-for="link in navLinks"
-          :key="link.path"
-          :to="link.path"
-          class="overlay-link"
-          :class="{ active: route.path === link.path }"
-          @click="closeMobile"
-        >
-          {{ link.name }}
-        </RouterLink>
-        <RouterLink to="/contact" class="overlay-cta" @click="closeMobile">
-          Get Started
+        <div class="overlay-section">
+          <span class="overlay-section-title">Products</span>
+          <RouterLink
+            v-for="p in products"
+            :key="p.name"
+            :to="p.path"
+            class="overlay-product"
+            @click="closeMobile"
+          >
+            <span class="overlay-product-name">{{ p.name }}</span>
+            <span class="overlay-product-desc">{{ p.desc }}</span>
+          </RouterLink>
+        </div>
+
+        <div class="overlay-section overlay-section-links">
+          <RouterLink
+            v-for="link in navLinks.slice(1)"
+            :key="link.path"
+            :to="link.path"
+            class="overlay-link"
+            :class="{ active: route.path === link.path }"
+            @click="closeMobile"
+          >
+            {{ link.name }}
+          </RouterLink>
+        </div>
+
+        <RouterLink to="/contact" class="btn btn-accent overlay-cta" @click="closeMobile">
+          Get a demo
         </RouterLink>
       </div>
     </div>
@@ -93,24 +149,22 @@ onUnmounted(() => {
 <style scoped>
 .navbar {
   position: fixed;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 1000;
-  height: 56px;
-  width: min(880px, calc(100% - 32px));
-  transition: top var(--transition), box-shadow var(--transition);
-  background: rgba(15, 15, 18, 0.55);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  height: var(--nav-height);
+  transition: background var(--transition), border-color var(--transition), backdrop-filter var(--transition);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border-bottom: 1px solid transparent;
 }
 
 .navbar.scrolled {
-  background: rgba(15, 15, 18, 0.7);
-  box-shadow: 0 12px 50px rgba(0, 0, 0, 0.5);
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: var(--color-border);
+  box-shadow: var(--shadow-sm);
 }
 
 .nav-inner {
@@ -118,21 +172,16 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  padding: 0 12px 0 24px;
-  max-width: none;
 }
 
 .nav-logo {
   display: flex;
   align-items: center;
-  font-weight: 700;
-  font-size: 1.0625rem;
-  letter-spacing: -0.01em;
-  color: var(--color-text);
+  flex-shrink: 0;
 }
 
 .logo-img {
-  height: 22px;
+  height: 28px;
   width: auto;
 }
 
@@ -142,34 +191,86 @@ onUnmounted(() => {
   gap: 4px;
 }
 
+.nav-item-dropdown {
+  position: relative;
+  padding-bottom: 12px;
+  margin-bottom: -12px;
+}
+
 .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 8px 14px;
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   font-weight: 500;
-  color: rgba(240, 236, 232, 0.85);
-  border-radius: 999px;
-  transition: all var(--transition);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-pill);
+  transition: color var(--transition), background var(--transition);
 }
 
 .nav-link:hover,
 .nav-link.active {
-  color: var(--color-white);
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text);
+  background: var(--color-bg-soft);
+}
+
+.caret {
+  font-size: 0.65rem;
+  opacity: 0.6;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -16px;
+  width: 360px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropdown-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+}
+
+.dropdown-item:hover { background: var(--color-bg-soft); }
+
+.dropdown-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.dropdown-desc {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.dropdown-enter-active,
+.dropdown-leave-active {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.dropdown-enter-from,
+.dropdown-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 .nav-cta {
   margin-left: 8px;
   padding: 9px 18px;
-  font-size: 0.8125rem;
-  background: var(--color-white);
-  color: #0a0a0a;
-  border-radius: 999px;
-}
-
-.nav-cta:hover {
-  background: #f0ece8;
-  box-shadow: 0 0 24px rgba(255, 255, 255, 0.25);
-  transform: none;
+  font-size: 0.875rem;
 }
 
 /* Hamburger */
@@ -193,126 +294,103 @@ onUnmounted(() => {
 .mobile-toggle.active span:nth-child(1) {
   transform: rotate(45deg) translate(5px, 5px);
 }
-
-.mobile-toggle.active span:nth-child(2) {
-  opacity: 0;
-}
-
+.mobile-toggle.active span:nth-child(2) { opacity: 0; }
 .mobile-toggle.active span:nth-child(3) {
   transform: rotate(-45deg) translate(5px, -5px);
 }
 
-/* ── Mobile full-screen overlay ── */
+/* Mobile overlay */
 .mobile-overlay {
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
+  background: rgba(15, 23, 42, 0.4);
 }
 
 .overlay-panel {
-  width: 100%;
-  background: rgba(10, 10, 13, 0.96);
-  backdrop-filter: blur(32px) saturate(160%);
-  -webkit-backdrop-filter: blur(32px) saturate(160%);
+  position: absolute;
+  top: var(--nav-height);
+  left: 0;
+  right: 0;
+  background: var(--color-white);
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 48px 32px 64px;
+  gap: 16px;
+  border-bottom: 1px solid var(--color-border);
+  max-height: calc(100vh - var(--nav-height));
+  overflow-y: auto;
 }
 
-.overlay-close {
-  position: absolute;
-  top: 28px;
-  right: 28px;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--color-white);
-  font-size: 1.1rem;
+.overlay-section {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.overlay-section-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-text-dim);
+  padding: 0 12px;
+  margin-bottom: 6px;
+}
+
+.overlay-product {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
   transition: background var(--transition);
 }
+.overlay-product:hover { background: var(--color-bg-soft); }
 
-.overlay-close:hover {
-  background: rgba(255, 255, 255, 0.15);
+.overlay-product-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.overlay-product-desc {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.overlay-section-links {
+  border-top: 1px solid var(--color-border);
+  padding-top: 16px;
 }
 
 .overlay-link {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: rgba(240, 236, 232, 0.7);
-  letter-spacing: -0.02em;
-  padding: 10px 24px;
-  border-radius: 12px;
-  transition: color var(--transition), background var(--transition);
-  width: 100%;
-  text-align: center;
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
 }
-
 .overlay-link:hover,
 .overlay-link.active {
-  color: var(--color-white);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--color-bg-soft);
 }
 
 .overlay-cta {
-  margin-top: 24px;
-  padding: 16px 48px;
-  font-size: 1rem;
-  font-weight: 700;
-  background: var(--color-white);
-  color: #0a0a0a;
-  border-radius: 999px;
-  transition: background var(--transition), transform var(--transition);
+  margin-top: 8px;
+  padding: 14px 24px;
 }
 
-.overlay-cta:hover {
-  background: #f0ece8;
-  transform: scale(1.02);
-}
-
-/* Overlay enter/leave transition */
 .overlay-enter-active,
 .overlay-leave-active {
-  transition: opacity 0.25s ease;
+  transition: opacity 0.2s ease;
 }
-
 .overlay-enter-from,
-.overlay-leave-to {
-  opacity: 0;
-}
+.overlay-leave-to { opacity: 0; }
 
-.overlay-enter-active .overlay-panel,
-.overlay-leave-active .overlay-panel {
-  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.overlay-enter-from .overlay-panel,
-.overlay-leave-to .overlay-panel {
-  transform: translateY(16px);
-}
-
-@media (max-width: 768px) {
-  .navbar {
-    border-radius: 28px;
-    height: 52px;
-  }
-
-  .mobile-toggle {
-    display: flex;
-  }
-
-  .desktop-links {
-    display: none;
-  }
+@media (max-width: 880px) {
+  .desktop-links { display: none; }
+  .mobile-toggle { display: flex; }
 }
 </style>

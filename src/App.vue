@@ -2,15 +2,16 @@
 import { RouterView } from 'vue-router'
 import NavBar from '@/components/NavBar.vue'
 import FooterSection from '@/components/FooterSection.vue'
-import MorphingBackground from '@/components/MorphingBackground.vue'
 </script>
 
 <template>
-  <!-- Persistent scroll-driven 3D background that morphs through three states -->
-  <MorphingBackground />
   <NavBar />
   <main>
-    <RouterView />
+    <RouterView v-slot="{ Component }">
+      <Transition name="route" mode="out-in">
+        <component :is="Component" />
+      </Transition>
+    </RouterView>
   </main>
   <FooterSection />
 </template>
@@ -19,6 +20,14 @@ import MorphingBackground from '@/components/MorphingBackground.vue'
 main {
   min-height: 100vh;
   position: relative;
-  z-index: 1;
+}
+
+.route-enter-active,
+.route-leave-active {
+  transition: opacity 0.18s ease;
+}
+.route-enter-from,
+.route-leave-to {
+  opacity: 0;
 }
 </style>

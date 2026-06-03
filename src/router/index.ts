@@ -1,121 +1,167 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from "vue-router";
 
-const SITE = 'https://logiforma.com'
+const SITE = "https://logiforma.com";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/',
-      name: 'home',
-      component: () => import('@/views/HomeView.vue'),
+      path: "/",
+      name: "home",
+      component: () => import("@/views/HomeView.vue"),
       meta: {
-        title: 'Logiforma — Digital Backbone for Enterprise Operations',
+        title: "Logiforma — One platform for every business application",
         description:
-          'Transform your enterprise ERP ecosystem with intelligent automation, seamless integrations and data-driven insights. PaaS & SaaS solutions.',
+          "Logiforma is the unified platform behind Campus, ChannelPilot for Infor M3, Workforce and Nexus — built for modern enterprises.",
       },
     },
     {
-      path: '/about',
-      name: 'about',
-      component: () => import('@/views/AboutView.vue'),
+      path: "/about",
+      name: "about",
+      component: () => import("@/views/AboutView.vue"),
       meta: {
-        title: 'About Logiforma — Our Story, Vision & Mission',
+        title: "About — The digital backbone for enterprise operations | Logiforma",
         description:
-          'Learn how Logiforma is redefining enterprise ERP operations through innovation, customer-centricity and scalable digital solutions.',
+          "Learn how Logiforma is redefining enterprise operations through innovation, customer-centricity and scalable digital products.",
       },
     },
     {
-      path: '/services',
-      name: 'services',
-      component: () => import('@/views/ServicesView.vue'),
+      path: "/products",
+      name: "products",
+      component: () => import("@/views/ProductsView.vue"),
       meta: {
-        title: 'Services — PaaS & SaaS Enterprise Solutions | Logiforma',
+        title: "Products — Campus, ChannelPilot, Workforce & Nexus | Logiforma",
         description:
-          'Custom digital solutions, ERP & CRM integration, marketplace management, data pipelines, analytics and mobile applications for enterprise operations.',
+          "Explore the Logiforma product suite: Campus (school & college ERP), ChannelPilot (Infor M3 channel planning), Workforce (HR & people ops) and Nexus (data infrastructure).",
       },
     },
     {
-      path: '/pricing',
-      name: 'pricing',
-      component: () => import('@/views/PricingView.vue'),
+      path: "/products/campus",
+      name: "product-campus",
+      component: () => import("@/views/products/CampusView.vue"),
       meta: {
-        title: 'Pricing — Enterprise Solutions Tailored to Your Scale | Logiforma',
+        title: "Campus — Modern ERP for schools, colleges & universities | Logiforma",
         description:
-          'Enterprise-grade PaaS & SaaS platform with custom scoping, dedicated infrastructure, and guaranteed SLA. Get a tailored proposal.',
+          "Campus by Logiforma is the operating system for educational institutions — admissions, academics, fees, attendance and parent communication on one platform.",
       },
     },
     {
-      path: '/contact',
-      name: 'contact',
-      component: () => import('@/views/ContactView.vue'),
+      path: "/products/channelpilot",
+      name: "product-channelpilot",
+      component: () => import("@/views/products/ChannelPilotView.vue"),
       meta: {
-        title: 'Contact Us — Get a Free Assessment | Logiforma',
+        title: "ChannelPilot — Channel planning for Infor M3 | Logiforma",
         description:
-          'Reach out for a free initial assessment. We respond within 24 hours. GDPR & DPDP compliant enterprise solutions.',
+          "ChannelPilot is a native Infor M3 planning and execution layer for distribution, marketplaces and partner workflows. No brittle middleware.",
       },
     },
     {
-      path: '/privacy',
-      name: 'privacy',
-      component: () => import('@/views/PrivacyView.vue'),
+      path: "/products/workforce",
+      name: "product-workforce",
+      component: () => import("@/views/products/WorkforceView.vue"),
       meta: {
-        title: 'Privacy Policy | Logiforma',
+        title: "Workforce — Modern HR & people operations | Logiforma",
         description:
-          'Logiforma privacy policy. GDPR and DPDP compliant data protection practices for enterprise platform users.',
+          "Workforce unifies HRIS, attendance, leave, payroll and performance into one calm, modern platform for fast-moving organizations.",
       },
     },
     {
-      path: '/terms',
-      name: 'terms',
-      component: () => import('@/views/TermsView.vue'),
+      path: "/products/nexus",
+      name: "product-nexus",
+      component: () => import("@/views/products/NexusView.vue"),
       meta: {
-        title: 'Terms of Service | Logiforma',
+        title: "Nexus — The connective tissue of your enterprise data | Logiforma",
         description:
-          'Terms of service governing the use of Logiforma PaaS and SaaS enterprise platform.',
+          "Nexus is the unified, governed source of truth for customers, products, inventory and partners — feeding every product, dashboard and integration.",
+      },
+    },
+    {
+      path: "/services",
+      redirect: "/products",
+    },
+    {
+      path: "/pricing",
+      name: "pricing",
+      component: () => import("@/views/PricingView.vue"),
+      meta: {
+        title: "Pricing — Enterprise solutions tailored to your scale | Logiforma",
+        description:
+          "Transparent, scope-based pricing for the Logiforma product suite. Dedicated infrastructure, SLA-backed uptime and 24/7 support.",
+      },
+    },
+    {
+      path: "/contact",
+      name: "contact",
+      component: () => import("@/views/ContactView.vue"),
+      meta: {
+        title: "Contact — Get a demo | Logiforma",
+        description:
+          "Book a personalized walkthrough of our products. Free initial assessment, response within 24 hours. GDPR & DPDP aligned.",
+      },
+    },
+    {
+      path: "/privacy",
+      name: "privacy",
+      component: () => import("@/views/PrivacyView.vue"),
+      meta: {
+        title: "Privacy Policy | Logiforma",
+        description:
+          "Logiforma privacy policy. GDPR and DPDP compliant data protection practices for enterprise platform users.",
+      },
+    },
+    {
+      path: "/terms",
+      name: "terms",
+      component: () => import("@/views/TermsView.vue"),
+      meta: {
+        title: "Terms of Service | Logiforma",
+        description:
+          "Terms of service governing the use of Logiforma PaaS and SaaS enterprise platform.",
       },
     },
   ],
-  scrollBehavior(_to, _from, savedPosition) {
-    if (savedPosition) {
-      return savedPosition
+  scrollBehavior(to, _from, savedPosition) {
+    if (savedPosition) return savedPosition;
+    if (to.hash) {
+      return { el: to.hash, behavior: "smooth", top: 80 };
     }
-    return { top: 0 }
+    return { top: 0 };
   },
-})
+});
 
 router.beforeEach((to) => {
-  const title = (to.meta.title as string) || 'Logiforma — Digital Backbone for Enterprise Operations'
+  const title =
+    (to.meta.title as string) || "Logiforma — Digital Backbone for Enterprise Operations";
   const description =
     (to.meta.description as string) ||
-    'Transform your enterprise ERP ecosystem with intelligent automation, seamless integrations and data-driven insights.'
+    "Transform your enterprise ERP ecosystem with intelligent automation, seamless integrations and data-driven insights.";
 
-  document.title = title
+  document.title = title;
 
   const setMeta = (attr: string, key: string, value: string) => {
-    let el = document.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null
+    let el = document.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
     if (!el) {
-      el = document.createElement('meta')
-      el.setAttribute(attr, key)
-      document.head.appendChild(el)
+      el = document.createElement("meta");
+      el.setAttribute(attr, key);
+      document.head.appendChild(el);
     }
-    el.setAttribute('content', value)
-  }
+    el.setAttribute("content", value);
+  };
 
-  setMeta('name', 'description', description)
-  setMeta('property', 'og:title', title)
-  setMeta('property', 'og:description', description)
-  setMeta('property', 'og:url', `${SITE}${to.path}`)
-  setMeta('name', 'twitter:title', title)
-  setMeta('name', 'twitter:description', description)
+  setMeta("name", "description", description);
+  setMeta("property", "og:title", title);
+  setMeta("property", "og:description", description);
+  setMeta("property", "og:url", `${SITE}${to.path}`);
+  setMeta("name", "twitter:title", title);
+  setMeta("name", "twitter:description", description);
 
-  let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null
+  let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
   if (!canonical) {
-    canonical = document.createElement('link')
-    canonical.setAttribute('rel', 'canonical')
-    document.head.appendChild(canonical)
+    canonical = document.createElement("link");
+    canonical.setAttribute("rel", "canonical");
+    document.head.appendChild(canonical);
   }
-  canonical.setAttribute('href', `${SITE}${to.path}`)
-})
+  canonical.setAttribute("href", `${SITE}${to.path}`);
+});
 
-export default router
+export default router;

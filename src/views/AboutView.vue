@@ -1,109 +1,93 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
+import { RouterLink } from 'vue-router'
 
 const values = [
-  {
-    title: 'Innovation',
-    desc: 'Leveraging AI and advanced technologies to drive transformation.',
-  },
-  {
-    title: 'Customer-Centricity',
-    desc: 'Designing solutions aligned with real business workflows.',
-  },
-  {
-    title: 'Integrity & Security',
-    desc: 'Ensuring compliance with global data protection standards (GDPR, DPDP).',
-  },
-  {
-    title: 'Scalability',
-    desc: 'Building systems that grow with business demands.',
-  },
-  {
-    title: 'Efficiency',
-    desc: 'Delivering measurable cost savings and productivity improvements.',
-  },
+  { title: 'Innovation', desc: 'Leveraging AI and modern engineering to drive real transformation.' },
+  { title: 'Customer-centricity', desc: 'Designing solutions around real workflows, not generic templates.' },
+  { title: 'Integrity & security', desc: 'GDPR and DPDP-aligned practices baked into every product.' },
+  { title: 'Scalability', desc: 'Systems that grow with your business — through 20x demand spikes and beyond.' },
+  { title: 'Efficiency', desc: 'Measurable cost savings and productivity improvements you can defend.' },
 ]
 
 const approach = [
-  'Mapping existing business workflows',
-  'Identifying inefficiencies and bottlenecks',
-  'Designing optimized workflows aligned with real operations',
-  'Delivering customized dashboards focused on critical KPIs',
+  'Map your existing business workflows.',
+  'Identify inefficiencies and bottlenecks.',
+  'Design optimized workflows aligned with real operations.',
+  'Deliver dashboards focused on the KPIs that matter.',
 ]
 
 const goals = [
-  'Expanding AI-driven analytics and predictive intelligence',
-  'Strengthening integration capabilities across emerging technologies',
-  'Scaling presence across additional industries and global markets',
+  'Expanding AI-driven analytics and predictive intelligence.',
+  'Strengthening integrations across emerging technologies.',
+  'Scaling our presence across new industries and markets.',
 ]
 
+let observer: IntersectionObserver | null = null
+
 function setupScrollAnimations() {
-  const observer = new IntersectionObserver(
+  observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible')
+          observer?.unobserve(entry.target)
         }
       })
     },
     { threshold: 0.1 }
   )
-
-  document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el))
+  document.querySelectorAll('.fade-in').forEach((el) => observer?.observe(el))
 }
 
-onMounted(() => setupScrollAnimations())
+onMounted(setupScrollAnimations)
+onUnmounted(() => observer?.disconnect())
 </script>
 
 <template>
   <div class="about-page">
-    <!-- Hero -->
     <section class="page-hero">
       <div class="container">
-        <span class="section-label fade-in">About Us</span>
-        <h1 class="page-hero-title fade-in">Redefining how enterprises<br />interact with their ERP systems</h1>
+        <span class="section-label fade-in">About</span>
+        <h1 class="page-hero-title fade-in">
+          Building the digital backbone<br />for modern enterprises.
+        </h1>
         <p class="page-hero-desc fade-in">
-          Logiforma is a next-generation digital platform provider focused on transforming
-          enterprise ERP ecosystems through intelligent automation, seamless integrations
-          and data-driven insights.
+          Logiforma is a next-generation platform provider focused on transforming enterprise
+          operations through intelligent automation, seamless integrations and trustworthy data.
         </p>
       </div>
     </section>
 
-    <!-- Story -->
     <section class="section">
       <div class="container">
         <div class="two-col">
           <div class="col-content fade-in">
             <span class="section-label">Our Story</span>
-            <h2 class="section-title">Built to solve<br />real complexity</h2>
+            <h2 class="section-title">Built to solve real complexity.</h2>
             <p class="body-text">
-              Logiforma was established with the vision of addressing the growing complexity in
-              enterprise ERP landscapes. As organizations increasingly rely on multiple systems,
-              integrations and data sources, traditional ERP implementations often struggle to
-              deliver real-time insights and operational agility.
+              Logiforma was founded to address the growing complexity in enterprise operations.
+              As organizations adopt more systems, integrations and data sources, traditional
+              tools struggle to keep up.
             </p>
             <p class="body-text">
-              Recognizing this gap, we developed a platform that acts as a centralized digital
-              layer — integrating data, automating workflows and enabling intelligent reporting —
-              thus redefining how enterprises manage their operations.
+              We build a centralized digital layer — a unified platform that hosts the products
+              your business actually runs on, integrates them, and turns their data into clarity.
             </p>
           </div>
           <div class="col-visual fade-in">
             <div class="vision-card">
               <h3>Vision</h3>
               <p>
-                To become the digital backbone for enterprise operations by redefining how
-                organizations interact with their ERP systems through intelligent, connected
-                and scalable solutions.
+                To become the digital backbone for enterprise operations — redefining how
+                organizations build, connect and run their business applications.
               </p>
             </div>
             <div class="vision-card">
               <h3>Mission</h3>
               <p>
-                To empower enterprises with unified platforms that transform complex data into
-                actionable insights, enabling faster decision-making, operational excellence
-                and sustainable growth.
+                To empower enterprises with unified platforms that turn complex data into
+                actionable insight, enabling faster decisions and sustainable growth.
               </p>
             </div>
           </div>
@@ -111,63 +95,81 @@ onMounted(() => setupScrollAnimations())
       </div>
     </section>
 
-    <!-- Values -->
-    <section class="section values-section">
+    <section class="section values">
       <div class="container">
-        <div class="section-header fade-in">
+        <header class="section-header fade-in">
           <span class="section-label">Core Values</span>
-          <h2 class="section-title">What drives us</h2>
-        </div>
+          <h2 class="section-title">What drives us.</h2>
+        </header>
         <div class="values-grid">
-          <div v-for="(value, idx) in values" :key="value.title" class="value-card fade-in" :style="{ transitionDelay: `${idx * 0.08}s` }">
-            <div class="value-num">{{ String(idx + 1).padStart(2, '0') }}</div>
-            <h3 class="value-title">{{ value.title }}</h3>
-            <p class="value-desc">{{ value.desc }}</p>
-          </div>
+          <article
+            v-for="(v, i) in values"
+            :key="v.title"
+            class="value-card fade-in"
+            :style="{ transitionDelay: `${i * 0.06}s` }"
+          >
+            <span class="value-num">{{ String(i + 1).padStart(2, '0') }}</span>
+            <h3 class="value-title">{{ v.title }}</h3>
+            <p class="value-desc">{{ v.desc }}</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Approach -->
     <section class="section">
       <div class="container">
         <div class="two-col">
           <div class="col-content fade-in">
             <span class="section-label">Our Approach</span>
-            <h2 class="section-title">Process-first<br />methodology</h2>
+            <h2 class="section-title">Process-first methodology.</h2>
             <p class="body-text">
-              We emphasize understanding your business before writing a single line of code.
-              Our solutions are not only technically robust but also practically effective.
+              We understand your business before writing a line of code. The result: solutions
+              that are technically robust and practically effective.
             </p>
           </div>
           <div class="col-content fade-in">
-            <ul class="approach-list">
-              <li v-for="(step, idx) in approach" :key="idx" class="approach-item">
-                <span class="approach-num">{{ idx + 1 }}</span>
+            <ol class="approach-list">
+              <li v-for="(step, i) in approach" :key="i" class="approach-item">
+                <span class="approach-num">{{ i + 1 }}</span>
                 <span>{{ step }}</span>
               </li>
-            </ul>
+            </ol>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Future -->
-    <section class="section future-section">
+    <section class="section future">
       <div class="container">
-        <div class="section-header fade-in">
+        <header class="section-header fade-in">
           <span class="section-label">Looking Ahead</span>
-          <h2 class="section-title">Strategic direction</h2>
+          <h2 class="section-title">Strategic direction.</h2>
           <p class="section-subtitle">
-            We're continuously enhancing our platform capabilities to stay ahead
-            of the evolving enterprise landscape.
+            We continuously enhance our platform to stay ahead of the evolving enterprise landscape.
           </p>
-        </div>
+        </header>
         <div class="goals-grid">
-          <div v-for="(goal, idx) in goals" :key="idx" class="goal-card fade-in" :style="{ transitionDelay: `${idx * 0.1}s` }">
-            <span class="goal-arrow">→</span>
+          <div
+            v-for="(goal, i) in goals"
+            :key="i"
+            class="goal-card fade-in"
+            :style="{ transitionDelay: `${i * 0.08}s` }"
+          >
+            <span class="goal-arrow" aria-hidden="true">→</span>
             <p>{{ goal }}</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="inline-cta fade-in">
+          <div>
+            <h3>Want to see what we&rsquo;re building?</h3>
+            <p>Take a tour of the products that run on Logiforma.</p>
+          </div>
+          <RouterLink to="/products" class="btn btn-accent">Explore products</RouterLink>
         </div>
       </div>
     </section>
@@ -176,23 +178,25 @@ onMounted(() => setupScrollAnimations())
 
 <style scoped>
 .page-hero {
-  padding: 160px 0 80px;
+  padding: calc(var(--nav-height) + 80px) 0 64px;
   border-bottom: 1px solid var(--color-border);
+  background: linear-gradient(180deg, var(--color-bg-soft) 0%, var(--color-white) 100%);
 }
 
 .page-hero-title {
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   margin-bottom: 20px;
+  color: var(--color-text);
 }
 
 .page-hero-desc {
   font-size: 1.125rem;
   color: var(--color-text-muted);
   max-width: 640px;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 .two-col {
@@ -205,66 +209,77 @@ onMounted(() => setupScrollAnimations())
 .body-text {
   font-size: 1rem;
   color: var(--color-text-muted);
-  line-height: 1.8;
+  line-height: 1.75;
   margin-bottom: 16px;
 }
 
 .vision-card {
-  background: var(--color-bg-card);
+  background: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  padding: 32px;
+  padding: 28px 28px;
   margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
 }
 
 .vision-card h3 {
-  font-size: 1rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
   color: var(--color-accent);
+  margin-bottom: 10px;
 }
 
 .vision-card p {
-  font-size: 0.9375rem;
-  color: var(--color-text-muted);
-  line-height: 1.7;
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+  line-height: 1.65;
 }
 
-.values-section {
-  background: var(--color-bg-elevated);
+.values { background: var(--color-bg-soft); }
+
+.section-header {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 48px;
 }
+.section-header .section-subtitle { margin: 0 auto; }
 
 .values-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+  gap: 16px;
 }
 
 .value-card {
-  padding: 32px;
-  background: var(--color-bg-card);
+  padding: 28px;
+  background: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   transition: all var(--transition);
 }
 
 .value-card:hover {
-  border-color: var(--color-border-light);
+  border-color: var(--color-border-strong);
   transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .value-num {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--color-accent);
-  font-family: monospace;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .value-title {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   font-weight: 700;
-  margin-bottom: 8px;
+  color: var(--color-text);
+  margin-bottom: 6px;
 }
 
 .value-desc {
@@ -276,74 +291,97 @@ onMounted(() => setupScrollAnimations())
 .approach-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .approach-item {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 20px 24px;
-  background: var(--color-bg-card);
+  padding: 18px 22px;
+  background: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  font-size: 0.9375rem;
-  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
 }
 
 .approach-num {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: rgba(214, 66, 56, 0.15);
+  background: var(--color-accent-soft);
   color: var(--color-accent);
   font-size: 0.8125rem;
   font-weight: 700;
   flex-shrink: 0;
 }
 
+.future { background: var(--color-bg-soft); }
+
 .goals-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: 16px;
 }
 
 .goal-card {
-  padding: 32px;
-  background: var(--color-bg-card);
+  padding: 28px;
+  background: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   transition: all var(--transition);
 }
 
 .goal-card:hover {
-  border-color: var(--color-border-light);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
 }
 
 .goal-arrow {
   display: block;
   color: var(--color-accent);
   font-size: 1.25rem;
-  margin-bottom: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
 }
 
 .goal-card p {
-  font-size: 0.9375rem;
-  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
   line-height: 1.6;
 }
 
-@media (max-width: 768px) {
-  .two-col {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
+.inline-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 36px 40px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  gap: 24px;
+  box-shadow: var(--shadow-sm);
+}
 
-  .goals-grid {
-    grid-template-columns: 1fr;
-  }
+.inline-cta h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 6px;
+}
+
+.inline-cta p {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 880px) {
+  .two-col { grid-template-columns: 1fr; gap: 40px; }
+  .goals-grid { grid-template-columns: 1fr; }
+  .inline-cta { flex-direction: column; text-align: center; padding: 28px 24px; }
 }
 </style>

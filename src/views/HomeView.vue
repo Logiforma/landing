@@ -1,107 +1,117 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { products as productData } from '@/data/products'
+
+const products = productData.map((p) => ({
+  id: p.id,
+  slug: p.slug,
+  eyebrow: p.eyebrow,
+  name: p.name,
+  tagline: p.tagline,
+  desc: p.shortDesc,
+  points: p.highlights,
+  accent: p.accent,
+  accentSoft: p.accentSoft,
+  glyph: p.glyph,
+}))
 
 const stats = [
   { value: '$8K+', label: 'Monthly savings per client' },
   { value: '90%', label: 'Reduction in labor hours' },
-  { value: '20x', label: 'Seasonal demand handling' },
-  { value: '100%', label: 'ERP bottlenecks eliminated' },
+  { value: '20x', label: 'Seasonal demand handled' },
+  { value: '24/7', label: 'Enterprise-grade support' },
 ]
 
 const pillars = [
   {
-    icon: '⟁',
-    title: 'Connected Applications',
-    desc: 'Ensure every tool in your enterprise ecosystem communicates seamlessly — no brittle middleware, no custom glue code.',
+    title: 'Connected applications',
+    desc: 'Every tool in your enterprise communicates seamlessly — no brittle middleware, no custom glue code.',
   },
   {
-    icon: '⚡',
-    title: 'Intelligent Automation',
-    desc: 'Streamline repetitive tasks and optimize your workforce with AI-driven workflow automation.',
+    title: 'Intelligent automation',
+    desc: 'Streamline repetitive tasks and free your teams with AI-driven, workflow-aware automation.',
   },
   {
-    icon: '◈',
-    title: 'Data Pipelines',
-    desc: 'Create clean, reliable flows of information across your entire supply chain from a single unified platform.',
+    title: 'Reliable data pipelines',
+    desc: 'Clean, real-time information flowing across your business from one unified data layer.',
   },
 ]
 
-const services = [
-  {
-    title: 'Custom Digital Solutions',
-    desc: 'Tailored platforms aligned with your unique business processes.',
-  },
-  {
-    title: 'ERP & CRM Integration',
-    desc: 'Seamless integration with logistics and delivery partners.',
-  },
-  {
-    title: 'Marketplace Management',
-    desc: 'End-to-end solutions for multi-channel marketplace operations.',
-  },
-  {
-    title: 'Data Pipelines & Automation',
-    desc: 'Consolidated data from multiple sources into a unified platform.',
-  },
-  {
-    title: 'Analytics & Reporting',
-    desc: 'AI-powered dashboards for real-time decision making.',
-  },
-  {
-    title: 'Mobile Applications',
-    desc: 'All solutions available on Android and iOS platforms.',
-  },
-]
+let observer: IntersectionObserver | null = null
 
 function setupScrollAnimations() {
-  const observer = new IntersectionObserver(
+  observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible')
+          observer?.unobserve(entry.target)
         }
       })
     },
     { threshold: 0.1 }
   )
-
-  document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el))
+  document.querySelectorAll('.fade-in').forEach((el) => observer?.observe(el))
 }
 
-onMounted(() => {
-  setupScrollAnimations()
-})
+onMounted(setupScrollAnimations)
+onUnmounted(() => observer?.disconnect())
 </script>
 
 <template>
   <div class="home-page">
-    <!-- Hero — full-viewport overlay on MorphingBackground -->
-    <section class="hero-section">
-      <div class="hero-content container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <span class="hero-eyebrow">
+          <span class="eyebrow-dot"></span>
+          The platform for modern enterprises
+        </span>
         <h1 class="hero-title">
-          Transform your ERP ecosystem<br />
-          through intelligent automation.
+          One platform.<br />
+          <span class="accent">Every business application</span> you need.
         </h1>
         <p class="hero-desc">
-          Seamless integrations and data-driven insights
-          for the modern enterprise.
+          Logiforma builds and operates the digital backbone for enterprises — a unified suite of products
+          that connect your teams, your data and your operations.
         </p>
         <div class="hero-buttons">
-          <RouterLink to="/contact" class="btn btn-pill-light">
-            <span>Get Started</span>
-            <span class="btn-arrow" aria-hidden="true">→</span>
+          <RouterLink to="/products" class="btn btn-accent">
+            Explore products
+            <span aria-hidden="true">→</span>
           </RouterLink>
-          <RouterLink to="/services" class="btn btn-pill-ghost">Explore Platform</RouterLink>
+          <RouterLink to="/contact" class="btn btn-outline">Talk to us</RouterLink>
+        </div>
+        <ul class="hero-meta">
+          <li>GDPR &amp; DPDP compliant</li>
+          <li aria-hidden="true">·</li>
+          <li>Native ERP integrations</li>
+          <li aria-hidden="true">·</li>
+          <li>Available on Web, iOS &amp; Android</li>
+        </ul>
+        <!-- Product chips -->
+        <div class="hero-products">
+          <RouterLink
+            v-for="p in products"
+            :key="p.id"
+            :to="p.slug"
+            class="hero-chip"
+            :style="{ '--c': p.accent, '--cs': p.accentSoft }"
+          >
+            <span class="hero-chip-glyph">{{ p.glyph }}</span>
+            <span class="hero-chip-label">{{ p.name }}</span>
+          </RouterLink>
         </div>
       </div>
     </section>
 
     <!-- Stats -->
-    <section class="stats-section">
+    <section class="stats">
       <div class="container">
-        <div class="stats-grid fade-in">
-          <div v-for="stat in stats" :key="stat.label" class="stat-item">
+        <div class="stats-grid">
+          <div v-for="stat in stats" :key="stat.label" class="stat fade-in">
             <span class="stat-value">{{ stat.value }}</span>
             <span class="stat-label">{{ stat.label }}</span>
           </div>
@@ -109,61 +119,82 @@ onMounted(() => {
       </div>
     </section>
 
-    <!-- Pillars -->
-    <section class="pillars-section section">
+    <!-- Products -->
+    <section class="products section">
       <div class="container">
-        <div class="section-header fade-in">
-          <span class="section-label">Core Platform</span>
-          <h2 class="section-title">Three pillars of<br />operational excellence</h2>
+        <header class="section-header fade-in">
+          <span class="section-label">Our Products</span>
+          <h2 class="section-title">Four products. One platform.</h2>
           <p class="section-subtitle">
-            Logiforma is engineered for reliability and high performance,
-            built on three foundational pillars.
+            Each product is purpose-built for a domain — and built on the same modern, secure and scalable
+            Logiforma platform.
           </p>
-        </div>
-        <div class="pillars-grid">
-          <div v-for="(pillar, idx) in pillars" :key="pillar.title" class="pillar-card fade-in" :style="{ transitionDelay: `${idx * 0.1}s` }">
-            <span class="pillar-icon">{{ pillar.icon }}</span>
-            <h3 class="pillar-title">{{ pillar.title }}</h3>
-            <p class="pillar-desc">{{ pillar.desc }}</p>
-          </div>
+        </header>
+
+        <div class="product-grid">
+          <RouterLink
+            v-for="(p, i) in products"
+            :key="p.id"
+            :to="p.slug"
+            class="product-card fade-in"
+            :style="{ '--p-accent': p.accent, '--p-soft': p.accentSoft, transitionDelay: `${i * 0.06}s` }"
+          >
+            <div class="card-header">
+              <span class="card-glyph">{{ p.glyph }}</span>
+              <span class="product-eyebrow">{{ p.eyebrow }}</span>
+            </div>
+            <h3 class="product-name">{{ p.name }}</h3>
+            <p class="product-tagline">{{ p.tagline }}</p>
+            <p class="product-desc">{{ p.desc }}</p>
+            <ul class="product-points">
+              <li v-for="pt in p.points" :key="pt">
+                <span class="dot" aria-hidden="true"></span>{{ pt }}
+              </li>
+            </ul>
+            <span class="product-link">
+              Learn more <span aria-hidden="true">→</span>
+            </span>
+          </RouterLink>
         </div>
       </div>
     </section>
 
-    <!-- Services Overview -->
-    <section class="services-section section">
+    <!-- Pillars -->
+    <section class="pillars section">
       <div class="container">
-        <div class="section-header fade-in">
-          <span class="section-label">Solutions</span>
-          <h2 class="section-title">Everything your enterprise needs</h2>
+        <header class="section-header fade-in">
+          <span class="section-label">Why Logiforma</span>
+          <h2 class="section-title">Built on three pillars.</h2>
           <p class="section-subtitle">
-            A comprehensive suite of PaaS and SaaS solutions designed to enhance your ERP ecosystem.
+            We engineer for reliability, performance and clarity — so your team can focus on the work that matters.
           </p>
-        </div>
-        <div class="services-grid">
-          <div v-for="(service, idx) in services" :key="service.title" class="service-card fade-in" :style="{ transitionDelay: `${idx * 0.08}s` }">
-            <div class="service-number">{{ String(idx + 1).padStart(2, '0') }}</div>
-            <h3 class="service-title">{{ service.title }}</h3>
-            <p class="service-desc">{{ service.desc }}</p>
-          </div>
-        </div>
-        <div class="text-center fade-in" style="margin-top: 48px">
-          <RouterLink to="/services" class="btn btn-outline">View All Services →</RouterLink>
+        </header>
+        <div class="pillar-grid">
+          <article
+            v-for="(p, i) in pillars"
+            :key="p.title"
+            class="pillar-card fade-in"
+            :style="{ transitionDelay: `${i * 0.08}s` }"
+          >
+            <span class="pillar-num">0{{ i + 1 }}</span>
+            <h3 class="pillar-title">{{ p.title }}</h3>
+            <p class="pillar-desc">{{ p.desc }}</p>
+          </article>
         </div>
       </div>
     </section>
 
     <!-- CTA -->
-    <section class="cta-section section">
+    <section class="cta section">
       <div class="container">
         <div class="cta-card fade-in">
-          <h2 class="cta-title">Ready to transform your<br />enterprise operations?</h2>
+          <h2 class="cta-title">Ready to modernize your enterprise applications?</h2>
           <p class="cta-desc">
-            Join industry leaders who are redefining their ERP ecosystems with Logiforma.
+            Get a personalized walkthrough of the products that fit your business.
           </p>
           <div class="cta-buttons">
-            <RouterLink to="/contact" class="btn btn-primary">Start Your Journey</RouterLink>
-            <RouterLink to="/pricing" class="btn btn-outline">View Pricing</RouterLink>
+            <RouterLink to="/contact" class="btn btn-accent">Get a demo</RouterLink>
+            <RouterLink to="/pricing" class="btn btn-outline">See pricing</RouterLink>
           </div>
         </div>
       </div>
@@ -172,247 +203,402 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* Hero — left-aligned editorial layout from Stitch design 1 */
-.hero-section {
+/* Hero — light, ambient colour bloom */
+.hero {
   position: relative;
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  /* transparent so morphing 3D background shows */
-  background: transparent;
+  padding: calc(var(--nav-height) + 100px) 0 80px;
+  background: #ffffff;
+  overflow: hidden;
+  isolation: isolate;
 }
 
-.hero-content {
+/* Subtle dot grid */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(15, 23, 42, 0.08) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 20%, transparent 70%);
+  mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 20%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Product-colour ambient blobs */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(380px 300px at 92%  8%,  rgba(245, 158,  11, 0.11), transparent 70%),
+    radial-gradient(360px 280px at  6% 14%,  rgba(124,  58, 237, 0.09), transparent 70%),
+    radial-gradient(420px 320px at  5% 88%,  rgba( 37,  99, 235, 0.10), transparent 70%),
+    radial-gradient(380px 300px at 90% 88%,  rgba( 16, 185, 129, 0.10), transparent 70%),
+    radial-gradient(600px 400px at 50% -5%,  rgba(214,  66,  56, 0.12), transparent 65%);
+}
+
+.hero-inner {
   position: relative;
-  z-index: 3;
-  max-width: 720px;
-  padding: 120px 24px 80px;
-  text-align: left;
+  z-index: 1;
+  text-align: center;
+  max-width: 900px;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  margin-bottom: 28px;
+}
+
+.eyebrow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22);
+  flex-shrink: 0;
 }
 
 .hero-title {
-  font-size: clamp(2.5rem, 6.5vw, 5.5rem);
-  font-weight: 700;
+  font-size: clamp(2.6rem, 6.5vw, 5rem);
+  font-weight: 800;
   line-height: 1.02;
-  letter-spacing: -0.035em;
-  color: var(--color-white);
-  margin-bottom: 28px;
-  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.5);
+  letter-spacing: -0.04em;
+  color: var(--color-text);
+  margin-bottom: 22px;
+}
+
+.accent {
+  background: linear-gradient(120deg, #d64238 10%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .hero-desc {
-  font-size: clamp(1rem, 1.6vw, 1.25rem);
-  color: rgba(240, 236, 232, 0.78);
-  max-width: 480px;
-  margin: 0 0 40px;
-  line-height: 1.6;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+  font-size: clamp(1rem, 1.4vw, 1.175rem);
+  color: var(--color-text-muted);
+  max-width: 640px;
+  margin: 0 auto 36px;
+  line-height: 1.65;
 }
 
 .hero-buttons {
   display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.hero-meta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 14px;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  margin-bottom: 44px;
+}
+
+/* Product chips */
+.hero-products {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
   flex-wrap: wrap;
 }
 
-/* White pill CTA — Stitch design language */
-.btn-pill-light {
+.hero-chip {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 12px 10px 28px;
-  font-size: 0.9375rem;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  background: var(--cs);
+  border: 1px solid color-mix(in srgb, var(--c) 22%, transparent);
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
   font-weight: 600;
-  background: var(--color-white);
-  color: #0a0a0a;
-  border-radius: 999px;
-  transition: all var(--transition);
+  color: var(--c);
+  transition: all 0.2s ease;
+  text-decoration: none;
 }
 
-.btn-pill-light:hover {
-  background: #f5efe7;
-  transform: translateY(-1px);
-  box-shadow: 0 12px 40px rgba(255, 255, 255, 0.2);
+.hero-chip:hover {
+  background: var(--c);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 28%, transparent);
 }
 
-.btn-pill-light .btn-arrow {
+.hero-chip-glyph {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  background: #0a0a0a;
-  color: var(--color-white);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+
+.hero-chip:hover .hero-chip-glyph {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.hero-chip-label {
   font-size: 0.875rem;
-}
-
-.btn-pill-ghost {
-  display: inline-flex;
-  align-items: center;
-  padding: 12px 26px;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--color-white);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: all var(--transition);
-}
-
-.btn-pill-ghost:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.3);
+  font-weight: 600;
 }
 
 /* Stats */
-.stats-section {
-  padding: 80px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(8, 8, 10, 0.80);
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
+.stats {
+  padding: 56px 0;
+  background: var(--color-bg-soft);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  position: relative;
 }
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 32px;
+  gap: 1px;
+  background: var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
 }
 
-.stat-item {
+.stat {
+  background: var(--color-white);
+  padding: 28px 20px;
   text-align: center;
 }
 
 .stat-value {
   display: block;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 800;
+  letter-spacing: -0.025em;
   color: var(--color-text);
-  letter-spacing: -0.02em;
+  margin-bottom: 6px;
 }
 
 .stat-label {
-  display: block;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: var(--color-text-muted);
-  margin-top: 8px;
 }
 
-/* Pillars */
+/* Products */
 .section-header {
-  margin-bottom: 64px;
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 56px;
 }
+.section-header .section-subtitle { margin: 0 auto; }
 
-.pillars-grid {
+.product-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
 }
 
-.pillar-card {
-  background: rgba(10, 10, 12, 0.80);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.product-card {
+  display: flex;
+  flex-direction: column;
+  padding: 36px 32px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  padding: 40px 32px;
-  transition: all var(--transition);
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+  position: relative;
+  overflow: hidden;
 }
 
-.pillar-card:hover {
-  background: rgba(18, 18, 22, 0.88);
-  border-color: rgba(255, 255, 255, 0.18);
-  transform: translateY(-4px);
+.product-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--p-accent, var(--color-accent)), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.4s ease;
 }
 
-.pillar-icon {
+.product-card:hover {
+  border-color: color-mix(in srgb, var(--p-accent, var(--color-accent)) 40%, var(--color-border));
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.product-card:hover::after {
+  transform: translateX(0);
+}
+
+.card-header {
   display: flex;
   align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  margin: -36px -32px 24px;
+  background: var(--p-soft, var(--color-bg-soft));
+  border-bottom: 1px solid color-mix(in srgb, var(--p-accent, var(--color-accent)) 18%, transparent);
+}
+
+.card-glyph {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--p-accent, var(--color-accent));
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-sm);
-  background: rgba(214, 66, 56, 0.1);
-  color: var(--color-accent);
-  font-size: 1.25rem;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+
+.product-eyebrow {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--p-accent, var(--color-accent));
+  margin-bottom: 0;
+}
+
+.product-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin-bottom: 6px;
+}
+
+.product-tagline {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-bottom: 14px;
+}
+
+.product-desc {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  line-height: 1.65;
+  margin-bottom: 20px;
+}
+
+.product-points {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
   margin-bottom: 24px;
 }
 
-.pillar-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 12px;
+.product-points li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
 }
 
-.pillar-desc {
-  font-size: 0.9375rem;
-  color: var(--color-text-muted);
-  line-height: 1.7;
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  flex-shrink: 0;
 }
 
-/* Services */
-.services-grid {
+.product-link {
+  margin-top: auto;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: gap var(--transition);
+}
+
+.product-card:hover .product-link { gap: 8px; }
+
+/* Pillars */
+.pillars { background: var(--color-bg-soft); }
+
+.pillar-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
 }
 
-.service-card {
-  background: rgba(10, 10, 12, 0.80);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.pillar-card {
+  padding: 32px 28px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  padding: 32px;
-  transition: all var(--transition);
+  transition: border-color var(--transition), transform var(--transition);
 }
 
-.service-card:hover {
-  background: rgba(18, 18, 22, 0.88);
-  border-color: rgba(255, 255, 255, 0.18);
+.pillar-card:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-2px);
 }
 
-.service-number {
+.pillar-num {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--color-accent);
   margin-bottom: 16px;
-  font-family: monospace;
+  letter-spacing: 0.05em;
 }
 
-.service-title {
+.pillar-title {
   font-size: 1.125rem;
   font-weight: 700;
+  color: var(--color-text);
   margin-bottom: 8px;
 }
 
-.service-desc {
-  font-size: 0.875rem;
+.pillar-desc {
+  font-size: 0.9375rem;
   color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
-.text-center {
-  text-align: center;
+  line-height: 1.65;
 }
 
 /* CTA */
-.cta-section {
-  padding-bottom: 120px;
-}
-
 .cta-card {
   text-align: center;
-  padding: 80px 40px;
-  background: rgba(10, 10, 12, 0.80);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
+  padding: 72px 40px;
+  background: linear-gradient(135deg, #fff5f4 0%, #fef0f0 30%, #ffffff 60%, #f0f4ff 100%);
+  border: 1.5px solid rgba(214, 66, 56, 0.18);
+  border-radius: var(--radius);
   position: relative;
   overflow: hidden;
 }
@@ -420,53 +606,47 @@ onMounted(() => {
 .cta-card::before {
   content: '';
   position: absolute;
-  top: -200px;
+  top: -150px;
   left: 50%;
   transform: translateX(-50%);
   width: 600px;
   height: 400px;
-  background: radial-gradient(ellipse, var(--color-accent-glow), transparent 70%);
-  opacity: 0.4;
+  background: radial-gradient(ellipse, rgba(214, 66, 56, 0.10), transparent 70%);
   pointer-events: none;
 }
 
 .cta-title {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
   font-weight: 800;
-  margin-bottom: 16px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+  margin-bottom: 14px;
   position: relative;
 }
 
 .cta-desc {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   color: var(--color-text-muted);
-  margin-bottom: 32px;
+  margin-bottom: 28px;
   position: relative;
 }
 
 .cta-buttons {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   justify-content: center;
   flex-wrap: wrap;
   position: relative;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+@media (max-width: 880px) {
+  .product-grid { grid-template-columns: 1fr; }
+  .pillar-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--color-border); }
+}
 
-  .pillars-grid,
-  .services-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-content {
-    padding: 24px 20px 32px;
-    bottom: env(safe-area-inset-bottom, 0px);
-  }
+@media (max-width: 480px) {
+  .product-points { grid-template-columns: 1fr; }
 }
 </style>

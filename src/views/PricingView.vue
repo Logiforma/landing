@@ -1,104 +1,69 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { products } from '@/data/products'
 
-const features = [
-  {
-    category: 'Platform',
-    items: [
-      'Custom digital solutions',
-      'ERP & CRM integration',
-      'Marketplace management',
-      'Master data management',
-      'Data pipelines & automation',
-      'AI-powered analytics & reporting',
-    ],
-  },
-  {
-    category: 'Infrastructure',
-    items: [
-      'Dedicated infrastructure',
-      'SLA-backed uptime',
-      'On-premise deployment option',
-      'Unlimited users',
-      'Mobile app (Android & iOS)',
-      'API access',
-    ],
-  },
-  {
-    category: 'Support',
-    items: [
-      'Dedicated account manager',
-      'Custom implementation services',
-      'Ongoing optimization',
-      '24/7 priority support',
-      'GDPR & DPDP compliance',
-      'Security audits',
-    ],
-  },
-]
+function startingFrom(p: (typeof products)[number]): string {
+  if (!p.pricing) return 'Custom'
+  const yearly = p.pricing.plans
+    .map((pl) => pl.prices.yearly)
+    .filter((v): v is number => v != null)
+  if (yearly.length === 0) return 'Custom'
+  const min = Math.min(...yearly)
+  if (min < 100) return `$${min}/user · mo`
+  return `$${min.toLocaleString('en-US')}/yr`
+}
 
-const process = [
-  {
-    step: '01',
-    title: 'Discovery',
-    desc: 'We map your existing workflows, identify bottlenecks, and understand your operational landscape.',
-  },
-  {
-    step: '02',
-    title: 'Proposal',
-    desc: 'We design a tailored solution architecture and present a transparent, scope-based pricing proposal.',
-  },
-  {
-    step: '03',
-    title: 'Implementation',
-    desc: 'Our team builds and deploys your customized platform, integrating with your existing systems.',
-  },
-  {
-    step: '04',
-    title: 'Growth',
-    desc: 'Ongoing optimization, support, and scaling as your business demands evolve.',
-  },
-]
+function startingPlan(p: (typeof products)[number]): string {
+  return p.pricing?.plans[0]?.name ?? ''
+}
 
 const faqs = [
   {
-    q: 'How is pricing determined?',
-    a: 'Pricing is based on your specific requirements — the complexity of integrations, data volume, number of users, and the scope of customization needed. We provide a detailed, transparent proposal after our discovery phase.',
+    q: 'How is each product priced?',
+    a: 'Each product has its own pricing model — Campus by campus and user count, ChannelPilot per organization, Workforce per employee and Nexus per environment. Visit any product page for full details and a billing-cycle toggle.',
   },
   {
-    q: 'What is the difference between PaaS and SaaS offerings?',
-    a: 'Our SaaS solutions are ready-to-use applications you can start with quickly. Our PaaS offerings provide the underlying platform and infrastructure for building custom solutions tailored to your specific processes. Most enterprise engagements leverage both.',
+    q: 'Can we mix and match products?',
+    a: 'Yes. You can start with one product and add more later. Bundle discounts are available when you adopt two or more — talk to us for a tailored quote.',
   },
   {
-    q: 'Do you offer a pilot or proof of concept?',
-    a: 'Yes. We can scope a focused pilot to demonstrate value within a specific workflow or integration before committing to a full platform deployment.',
+    q: 'What does AI Pro include?',
+    a: 'Every product has an AI Pro plan with use-case-specific AI: Campus adds AI report cards, LMS tutoring and at-risk alerts; ChannelPilot adds AI demand sensing and allocation; Workforce adds AI screening, performance insights and attrition prediction; Nexus adds anomaly detection and natural-language reporting.',
+  },
+  {
+    q: 'Do you offer monthly billing?',
+    a: 'Yes — every plan supports monthly, quarterly and annual billing. Annual offers the best value; monthly and quarterly are available for shorter commitments.',
+  },
+  {
+    q: 'Is there a free trial or pilot?',
+    a: 'Absolutely. We can scope a focused pilot to demonstrate value within a specific workflow before committing to a full deployment.',
   },
   {
     q: 'How do you handle data security?',
-    a: 'We maintain GDPR and DPDP-compliant infrastructure. All data is encrypted at rest and in transit, with regular security audits and penetration testing.',
-  },
-  {
-    q: 'What does ongoing support look like?',
-    a: 'Every engagement includes a dedicated account manager, 24/7 support, proactive monitoring, and continuous optimization to ensure your platform evolves with your business.',
+    a: 'We maintain GDPR and DPDP-aligned infrastructure. Data is encrypted at rest and in transit, with regular security audits and access controls.',
   },
 ]
 
+let observer: IntersectionObserver | null = null
+
 function setupScrollAnimations() {
-  const observer = new IntersectionObserver(
+  observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible')
+          observer?.unobserve(entry.target)
         }
       })
     },
     { threshold: 0.1 }
   )
-  document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el))
+  document.querySelectorAll('.fade-in').forEach((el) => observer?.observe(el))
 }
 
-onMounted(() => setupScrollAnimations())
+onMounted(setupScrollAnimations)
+onUnmounted(() => observer?.disconnect())
 </script>
 
 <template>
@@ -106,89 +71,112 @@ onMounted(() => setupScrollAnimations())
     <section class="page-hero">
       <div class="container">
         <span class="section-label fade-in">Pricing</span>
-        <h1 class="page-hero-title fade-in">Enterprise solutions,<br />tailored to your scale</h1>
+        <h1 class="page-hero-title fade-in">
+          Simple, transparent pricing<br />for every product.
+        </h1>
         <p class="page-hero-desc fade-in">
-          Every enterprise is different. We design and price solutions around your actual
-          operational requirements — no generic tiers, no unnecessary features.
+          Each product is priced for its own reality — by campus, organization, employee or
+          environment. Pick monthly, quarterly or yearly billing on every plan. Every product has an
+          AI Pro tier when you&rsquo;re ready to automate.
         </p>
       </div>
     </section>
 
-    <!-- Single Plan CTA -->
+    <!-- Per-product pricing summary -->
     <section class="section">
       <div class="container">
-        <div class="pricing-hero-card fade-in">
-          <div class="pricing-hero-left">
-            <span class="plan-tag">Enterprise Platform</span>
-            <h2 class="pricing-hero-title">Full-stack PaaS + SaaS</h2>
-            <p class="pricing-hero-desc">
-              A unified, scalable platform tailored to your business — connecting your ERP,
-              automating workflows, and delivering real-time intelligence. Custom-scoped and
-              priced for your exact needs.
+        <div class="product-pricing-grid">
+          <RouterLink
+            v-for="(p, i) in products"
+            :key="p.id"
+            :to="`${p.slug}#pricing`"
+            class="product-pricing-card fade-in"
+            :style="{ transitionDelay: `${i * 0.05}s` }"
+          >
+            <span class="product-eyebrow">{{ p.eyebrow }}</span>
+            <h2 class="product-name">{{ p.name }}</h2>
+            <p class="product-tagline">{{ p.tagline }}</p>
+
+            <div class="price-block">
+              <span class="price-from">From</span>
+              <span class="price-amount">{{ startingFrom(p) }}</span>
+              <span class="price-plan" v-if="startingPlan(p)">· {{ startingPlan(p) }} plan</span>
+            </div>
+
+            <p class="price-unit" v-if="p.pricing && p.pricing.plans[0]">
+              {{ p.pricing.plans[0].unit }} · billed yearly
             </p>
-            <div class="pricing-hero-highlights">
-              <div class="highlight-item">
-                <span class="highlight-value">~$8K</span>
-                <span class="highlight-label">Avg. monthly savings</span>
-              </div>
-              <div class="highlight-item">
-                <span class="highlight-value">90%</span>
-                <span class="highlight-label">Labor hours reduced</span>
-              </div>
-              <div class="highlight-item">
-                <span class="highlight-value">20x</span>
-                <span class="highlight-label">Demand spike handling</span>
-              </div>
-            </div>
-            <RouterLink to="/contact" class="btn btn-primary">Contact Us</RouterLink>
+
+            <ul class="plan-list" v-if="p.pricing">
+              <li v-for="plan in p.pricing.plans" :key="plan.name">
+                <span class="dot" :class="{ accent: plan.highlighted }" aria-hidden="true"></span>
+                <span class="plan-list-name">{{ plan.name }}</span>
+                <span v-if="plan.badge" class="plan-list-badge">{{ plan.badge }}</span>
+              </li>
+            </ul>
+
+            <span class="product-link">
+              View {{ p.name }} pricing <span aria-hidden="true">→</span>
+            </span>
+          </RouterLink>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Pro callout -->
+    <section class="section ai-callout-section">
+      <div class="container">
+        <div class="ai-callout fade-in">
+          <div>
+            <span class="section-label">AI Pro</span>
+            <h2>AI, where it actually moves the needle.</h2>
+            <p>
+              Every product ships with an optional AI Pro tier. Campus uses AI for report cards,
+              LMS tutoring and early-warning alerts on at-risk students. ChannelPilot turns demand
+              sensing, allocation and scenario planning into a co-pilot for your channel team.
+              Workforce automates screening, performance insights and attrition prediction. Core
+              Data Platform adds anomaly detection, lineage inference and natural-language
+              reporting on top of your master data.
+            </p>
           </div>
-          <div class="pricing-hero-right">
-            <div v-for="group in features" :key="group.category" class="feature-group">
-              <h4 class="feature-group-title">{{ group.category }}</h4>
-              <ul>
-                <li v-for="item in group.items" :key="item">
-                  <span class="check">✓</span>
-                  {{ item }}
-                </li>
-              </ul>
-            </div>
+          <div class="ai-cta">
+            <RouterLink to="/contact" class="btn btn-accent">Talk to us about AI Pro</RouterLink>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Process -->
-    <section class="section process-section">
+    <section class="section faq">
       <div class="container">
-        <div class="section-header fade-in">
-          <span class="section-label">How It Works</span>
-          <h2 class="section-title">From conversation to production</h2>
-          <p class="section-subtitle">
-            A structured, transparent process designed to deliver results quickly.
-          </p>
-        </div>
-        <div class="process-grid">
-          <div v-for="(item, idx) in process" :key="item.step" class="process-card fade-in" :style="{ transitionDelay: `${idx * 0.1}s` }">
-            <span class="process-step">{{ item.step }}</span>
-            <h3 class="process-title">{{ item.title }}</h3>
-            <p class="process-desc">{{ item.desc }}</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="section faq-section">
-      <div class="container">
-        <div class="section-header fade-in">
+        <header class="section-header fade-in">
           <span class="section-label">FAQ</span>
-          <h2 class="section-title">Common questions</h2>
-        </div>
+          <h2 class="section-title">Common questions.</h2>
+        </header>
         <div class="faq-list">
-          <div v-for="(faq, idx) in faqs" :key="idx" class="faq-item fade-in" :style="{ transitionDelay: `${idx * 0.05}s` }">
-            <h4 class="faq-question">{{ faq.q }}</h4>
-            <p class="faq-answer">{{ faq.a }}</p>
+          <details
+            v-for="(item, i) in faqs"
+            :key="i"
+            class="faq-item fade-in"
+            :style="{ transitionDelay: `${i * 0.04}s` }"
+          >
+            <summary>
+              <span>{{ item.q }}</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <p>{{ item.a }}</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="inline-cta fade-in">
+          <div>
+            <h3>Need a tailored quote?</h3>
+            <p>Multi-product bundles, multi-campus universities and large enterprises &mdash; we&rsquo;ll scope it for you.</p>
           </div>
+          <RouterLink to="/contact" class="btn btn-accent">Request a proposal</RouterLink>
         </div>
       </div>
     </section>
@@ -197,243 +185,263 @@ onMounted(() => setupScrollAnimations())
 
 <style scoped>
 .page-hero {
-  padding: 160px 0 80px;
+  padding: calc(var(--nav-height) + 80px) 0 64px;
   border-bottom: 1px solid var(--color-border);
+  background: linear-gradient(180deg, var(--color-bg-soft) 0%, var(--color-white) 100%);
 }
 
 .page-hero-title {
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   margin-bottom: 20px;
+  color: var(--color-text);
 }
 
 .page-hero-desc {
   font-size: 1.125rem;
   color: var(--color-text-muted);
-  max-width: 640px;
-  line-height: 1.7;
+  max-width: 680px;
+  line-height: 1.65;
 }
 
-/* Pricing hero card */
-.pricing-hero-card {
+/* Product pricing summary cards */
+.product-pricing-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-accent);
-  border-radius: 20px;
-  overflow: hidden;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
 }
 
-.pricing-hero-left {
-  padding: 56px 48px;
+.product-pricing-card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  padding: 32px 30px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+  position: relative;
 }
 
-.plan-tag {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  padding: 4px 12px;
-  border-radius: 20px;
-  background: rgba(214, 66, 56, 0.12);
-  color: var(--color-accent);
+.product-pricing-card:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.product-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 20px;
-}
-
-.pricing-hero-title {
-  font-size: 2rem;
-  font-weight: 800;
-  margin-bottom: 16px;
-  letter-spacing: -0.01em;
-}
-
-.pricing-hero-desc {
-  font-size: 1rem;
-  color: var(--color-text-muted);
-  line-height: 1.7;
-  margin-bottom: 32px;
-}
-
-.pricing-hero-highlights {
-  display: flex;
-  gap: 32px;
-  margin-bottom: 36px;
-}
-
-.highlight-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.highlight-value {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--color-text);
-}
-
-.highlight-label {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-}
-
-.pricing-hero-right {
-  padding: 56px 48px;
-  background: var(--color-bg-elevated);
-  border-left: 1px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-.feature-group-title {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   color: var(--color-accent);
   margin-bottom: 12px;
 }
 
-.feature-group ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+.product-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin-bottom: 4px;
 }
 
-.feature-group li {
+.product-tagline {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+  margin-bottom: 22px;
+}
+
+.price-block {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.price-from {
   font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
   color: var(--color-text-muted);
 }
 
-.check {
-  color: var(--color-accent);
-  font-weight: 700;
-  font-size: 0.75rem;
+.price-amount {
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.price-plan {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.price-unit {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  margin-bottom: 20px;
+}
+
+.plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 16px;
+  margin-bottom: 22px;
+}
+
+.plan-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-text-dim);
   flex-shrink: 0;
 }
 
-/* Process */
-.process-section {
-  background: var(--color-bg-elevated);
+.dot.accent { background: var(--color-accent); }
+
+.plan-list-name { font-weight: 600; color: var(--color-text); }
+
+.plan-list-badge {
+  margin-left: auto;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--color-bg-soft);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
 }
 
-.section-header {
-  margin-bottom: 48px;
+.product-link {
+  margin-top: auto;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: gap var(--transition);
 }
 
-.process-grid {
+.product-pricing-card:hover .product-link { gap: 8px; }
+
+/* AI callout */
+.ai-callout-section { background: var(--color-bg-soft); }
+.ai-callout {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-}
-
-.process-card {
-  padding: 32px;
-  background: var(--color-bg-card);
+  grid-template-columns: 2fr 1fr;
+  gap: 32px;
+  align-items: center;
+  padding: 40px;
+  background: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  transition: all var(--transition);
+  box-shadow: var(--shadow-sm);
 }
-
-.process-card:hover {
-  border-color: var(--color-border-light);
-  transform: translateY(-2px);
+.ai-callout h2 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin: 12px 0 14px;
 }
-
-.process-step {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--color-accent);
-  font-family: monospace;
-  margin-bottom: 16px;
-}
-
-.process-title {
-  font-size: 1.125rem;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-
-.process-desc {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
-/* FAQ */
-.faq-section {
-  background: var(--color-bg);
-}
-
-.faq-list {
-  max-width: 720px;
-  display: flex;
-  flex-direction: column;
-}
-
-.faq-item {
-  padding: 32px 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.faq-item:first-child {
-  border-top: 1px solid var(--color-border);
-}
-
-.faq-question {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  margin-bottom: 10px;
-}
-
-.faq-answer {
+.ai-callout p {
   font-size: 0.9375rem;
   color: var(--color-text-muted);
   line-height: 1.7;
 }
+.ai-cta { display: flex; justify-content: flex-end; }
 
-@media (max-width: 768px) {
-  .pricing-hero-card {
-    grid-template-columns: 1fr;
-  }
-
-  .pricing-hero-right {
-    border-left: none;
-    border-top: 1px solid var(--color-border);
-  }
-
-  .pricing-hero-left,
-  .pricing-hero-right {
-    padding: 40px 28px;
-  }
-
-  .pricing-hero-highlights {
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .feature-group ul {
-    grid-template-columns: 1fr;
-  }
-
-  .process-grid {
-    grid-template-columns: 1fr 1fr;
-  }
+/* Section header (shared local copy) */
+.section-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 36px;
 }
 
-@media (max-width: 480px) {
-  .process-grid {
-    grid-template-columns: 1fr;
-  }
+/* FAQ */
+.faq-list { max-width: 720px; margin: 0 auto; }
+.faq-item {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  transition: border-color var(--transition);
+}
+.faq-item:hover { border-color: var(--color-border-strong); }
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--color-text);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-icon {
+  font-size: 1.25rem;
+  color: var(--color-text-muted);
+  transition: transform var(--transition);
+}
+.faq-item[open] .faq-icon { transform: rotate(45deg); color: var(--color-accent); }
+.faq-item p {
+  padding: 0 22px 18px;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  line-height: 1.65;
+}
+
+/* Inline CTA */
+.inline-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 36px 40px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  gap: 24px;
+  box-shadow: var(--shadow-sm);
+}
+.inline-cta h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 6px;
+}
+.inline-cta p {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 880px) {
+  .product-pricing-grid { grid-template-columns: 1fr; }
+  .ai-callout { grid-template-columns: 1fr; padding: 28px; }
+  .ai-cta { justify-content: flex-start; }
+  .inline-cta { flex-direction: column; text-align: center; padding: 28px 24px; }
 }
 </style>
