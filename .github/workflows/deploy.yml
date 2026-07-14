@@ -1,8 +1,13 @@
-name: Deploy
+name: Deploy Landing
+
+# Builds the Vite marketing site and deploys it to the S3 bucket + CloudFront
+# distribution that Atlas provisions. Nothing in this workflow creates AWS
+# resources — infra lives in Logiforma/atlas, discovery is via the SSM
+# contract Atlas publishes under /logiforma/<env>/landing/*.
 
 on:
   push:
-    branches: [main, dev]
+    branches: [dev, main]
   workflow_dispatch:
     inputs:
       environment:
@@ -10,33 +15,50 @@ on:
         required: true
         type: choice
         options:
-          - PROD
-          - DEV
+          - dev
+          - prod
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: deploy-landing-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  id-token: write
+  id-token: write # OIDC — assume the Atlas landing-deployer role
   contents: read
 
-jobs:
-  deploy:
-    name: Deploy to ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'PROD' || 'DEV') }}
-    runs-on: ubuntu-latest
-    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'PROD' || 'DEV') }}
-    steps:
-      - name: Set config
-        id: config
-        run: |
-          ENV="${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'PROD' || 'DEV') }}"
-          if [[ "$ENV" == "PROD" ]]; then
-            echo "prefix=logiforma-prod" >> "$GITHUB_OUTPUT"
-          else
-            echo "prefix=logiforma-dev" >> "$GITHUB_OUTPUT"
-          fi
+env:
+  AWS_REGION: ap-south-1 # matches the Atlas terragrunt unit path
 
+jobs:
+  determine-environment:
+    name: Determine Environment
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.env.outputs.environment }}
+    steps:
+      - name: Determine environment
+        id: env
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            ENV="${{ github.event.inputs.environment }}"
+          else
+            case "${{ github.ref }}" in
+              refs/heads/dev)  ENV=dev ;;
+              refs/heads/main) ENV=prod ;;
+              *) echo "Error: unsupported branch ${{ github.ref }}"; exit 1 ;;
+            esac
+          fi
+          echo "environment=$ENV" >> "$GITHUB_OUTPUT"
+          echo "Deploying to: $ENV"
+
+  deploy:
+    name: Deploy to ${{ needs.determine-environment.outputs.environment }}
+    needs: determine-environment
+    runs-on: ubuntu-latest
+    environment: ${{ needs.determine-environment.outputs.environment }}
+    env:
+      ENVIRONMENT: ${{ needs.determine-environment.outputs.environment }}
+    steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -44,20 +66,46 @@ jobs:
           node-version: 22
           cache: npm
 
-      - run: npm ci
-      - run: npm run build
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site
+        run: npm run build
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: us-east-1
+          aws-region: ${{ env.AWS_REGION }}
 
-      - name: Deploy to S3
-        env:
-          BUCKET: ${{ steps.config.outputs.prefix }}
+      - name: Read Atlas SSM contract
+        id: contract
         run: |
+          BUCKET=$(aws ssm get-parameter \
+            --name "/logiforma/${ENVIRONMENT}/landing/bucket" \
+            --query 'Parameter.Value' --output text)
+          DIST_ID=$(aws ssm get-parameter \
+            --name "/logiforma/${ENVIRONMENT}/landing/cloudfront-distribution" \
+            --query 'Parameter.Value' --output text)
+
+          if [[ -z "$BUCKET" || -z "$DIST_ID" ]]; then
+            echo "::error::Missing SSM contract for env=${ENVIRONMENT}. Deploy Atlas first."
+            exit 1
+          fi
+
+          echo "bucket=$BUCKET" >> "$GITHUB_OUTPUT"
+          echo "distribution_id=$DIST_ID" >> "$GITHUB_OUTPUT"
+          echo "Resolved bucket=$BUCKET  distribution=$DIST_ID"
+
+      - name: Sync dist/ to S3
+        env:
+          BUCKET: ${{ steps.contract.outputs.bucket }}
+        run: |
+          # Hashed assets (Vite emits fingerprinted files under /assets/) can
+          # be cached forever; everything else — index.html, sitemap.xml,
+          # robots.txt, /public/ passthroughs — must revalidate every request.
           aws s3 sync dist/ "s3://${BUCKET}" --delete \
+            --exclude "assets/*" \
             --cache-control "public, max-age=0, must-revalidate" \
             --no-progress
 
@@ -69,16 +117,10 @@ jobs:
 
       - name: Invalidate CloudFront cache
         env:
-          PREFIX: ${{ steps.config.outputs.prefix }}
+          DIST_ID: ${{ steps.contract.outputs.distribution_id }}
         run: |
-          DIST_ID=$(aws cloudfront list-distributions \
-            --query "DistributionList.Items[?Comment=='${PREFIX}'].Id" --output text)
-
-          if [[ -z "$DIST_ID" || "$DIST_ID" == "None" ]]; then
-            echo "::error::No CloudFront distribution found with comment '${PREFIX}'. Run setup-infra first."
-            exit 1
-          fi
-
           aws cloudfront create-invalidation \
-            --distribution-id "$DIST_ID" --paths "/*" --output text
+            --distribution-id "$DIST_ID" \
+            --paths "/*" \
+            --output text
           echo "CloudFront cache invalidated ($DIST_ID)"
