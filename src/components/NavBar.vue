@@ -19,6 +19,7 @@ const products = [
   { name: 'ChannelPilot', desc: 'Channel planning for Infor M3', path: '/products/channelpilot' },
   { name: 'Workforce', desc: 'Modern HR & people operations', path: '/products/workforce' },
   { name: 'Nexus', desc: 'Connective tissue for enterprise data', path: '/products/nexus' },
+  { name: 'Forge', desc: 'Bespoke solutions on our cloud', path: '/products/forge' },
 ]
 
 function onScroll() {

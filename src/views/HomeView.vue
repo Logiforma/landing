@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { products as productData } from '@/data/products'
+import ProductIcon from '@/components/ProductIcon.vue'
 
 const products = productData.map((p) => ({
   id: p.id,
@@ -100,7 +101,7 @@ onUnmounted(() => observer?.disconnect())
             class="hero-chip"
             :style="{ '--c': p.accent, '--cs': p.accentSoft }"
           >
-            <span class="hero-chip-glyph">{{ p.glyph }}</span>
+            <span class="hero-chip-glyph"><ProductIcon :id="p.id" /></span>
             <span class="hero-chip-label">{{ p.name }}</span>
           </RouterLink>
         </div>
@@ -124,7 +125,7 @@ onUnmounted(() => observer?.disconnect())
       <div class="container">
         <header class="section-header fade-in">
           <span class="section-label">Our Products</span>
-          <h2 class="section-title">Four products. One platform.</h2>
+          <h2 class="section-title">Five products. One platform.</h2>
           <p class="section-subtitle">
             Each product is purpose-built for a domain — and built on the same modern, secure and scalable
             Logiforma platform.
@@ -140,7 +141,7 @@ onUnmounted(() => observer?.disconnect())
             :style="{ '--p-accent': p.accent, '--p-soft': p.accentSoft, transitionDelay: `${i * 0.06}s` }"
           >
             <div class="card-header">
-              <span class="card-glyph">{{ p.glyph }}</span>
+              <span class="card-glyph"><ProductIcon :id="p.id" /></span>
               <span class="product-eyebrow">{{ p.eyebrow }}</span>
             </div>
             <h3 class="product-name">{{ p.name }}</h3>
@@ -351,9 +352,7 @@ onUnmounted(() => observer?.disconnect())
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  padding: 6px;
   flex-shrink: 0;
 }
 
@@ -473,9 +472,7 @@ onUnmounted(() => observer?.disconnect())
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  padding: 6px;
   flex-shrink: 0;
 }
 

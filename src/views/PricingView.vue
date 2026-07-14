@@ -8,7 +8,9 @@ function startingFrom(p: (typeof products)[number]): string {
   const yearly = p.pricing.plans
     .map((pl) => pl.prices.yearly)
     .filter((v): v is number => v != null)
-  if (yearly.length === 0) return 'Custom'
+  if (yearly.length === 0) {
+    return p.pricing.plans.find((pl) => pl.customLabel)?.customLabel ?? 'Custom'
+  }
   const min = Math.min(...yearly)
   if (min < 100) return `$${min}/user · mo`
   return `$${min.toLocaleString('en-US')}/yr`
@@ -104,7 +106,8 @@ onUnmounted(() => observer?.disconnect())
             </div>
 
             <p class="price-unit" v-if="p.pricing && p.pricing.plans[0]">
-              {{ p.pricing.plans[0].unit }} · billed yearly
+              {{ p.pricing.plans[0].unit
+              }}<template v-if="p.pricing.plans[0].prices.yearly != null"> · billed yearly</template>
             </p>
 
             <ul class="plan-list" v-if="p.pricing">

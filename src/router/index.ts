@@ -30,9 +30,9 @@ const router = createRouter({
       name: "products",
       component: () => import("@/views/ProductsView.vue"),
       meta: {
-        title: "Products — Campus, ChannelPilot, Workforce & Nexus | Logiforma",
+        title: "Products — Campus, ChannelPilot, Workforce, Nexus & Forge | Logiforma",
         description:
-          "Explore the Logiforma product suite: Campus (school & college ERP), ChannelPilot (Infor M3 channel planning), Workforce (HR & people ops) and Nexus (data infrastructure).",
+          "Explore the Logiforma product suite: Campus (school & college ERP), ChannelPilot (Infor M3 channel planning), Workforce (HR & people ops), Nexus (data infrastructure) and Forge (bespoke solutions).",
       },
     },
     {
@@ -73,6 +73,16 @@ const router = createRouter({
         title: "Nexus — The connective tissue of your enterprise data | Logiforma",
         description:
           "Nexus is the unified, governed source of truth for customers, products, inventory and partners — feeding every product, dashboard and integration.",
+      },
+    },
+    {
+      path: "/products/forge",
+      name: "product-forge",
+      component: () => import("@/views/products/ForgeView.vue"),
+      meta: {
+        title: "Forge — Bespoke solutions built on the Logiforma cloud | Logiforma",
+        description:
+          "Forge is our bespoke engagement — we tailor the Logiforma platform to your exact workflow and build, host and operate a custom product on our secure cloud.",
       },
     },
     {

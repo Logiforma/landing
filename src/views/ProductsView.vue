@@ -7,6 +7,7 @@ const campus = getProductById('campus')!
 const channelpilot = getProductById('channelpilot')!
 const workforce = getProductById('workforce')!
 const nexus = getProductById('nexus')!
+const forge = getProductById('forge')!
 
 const industries = [
   { name: 'Education', desc: 'Schools, colleges and universities running every operation on Campus.' },
@@ -53,7 +54,7 @@ onUnmounted(() => observer?.disconnect())
           The Logiforma product suite
         </span>
         <h1 class="hero-title fade-in">
-          Four products.<br />
+          Five products.<br />
           <span class="hero-grad">One unified platform.</span>
         </h1>
         <p class="hero-desc fade-in">
@@ -274,6 +275,59 @@ onUnmounted(() => observer?.disconnect())
               <span class="bento-link">Explore Nexus<span aria-hidden="true">→</span></span>
             </div>
           </RouterLink>
+
+          <!-- Forge (bespoke — full width) -->
+          <RouterLink
+            :to="forge.slug"
+            class="bento-card bento-forge fade-in"
+            :style="{ '--accent': forge.accent, '--accent-soft': forge.accentSoft }"
+          >
+            <div class="bento-art" aria-hidden="true">
+              <svg class="forge-art" viewBox="0 0 320 240" fill="none">
+                <!-- build canvas outline -->
+                <rect x="96" y="56" width="128" height="128" rx="16" fill="rgba(255,255,255,0.9)" />
+                <rect x="96" y="56" width="128" height="128" rx="16" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 7" opacity="0.5" />
+                <!-- assembled bespoke blocks -->
+                <g fill="currentColor">
+                  <rect x="112" y="72" width="44" height="30" rx="6" />
+                  <rect x="164" y="72" width="44" height="30" rx="6" opacity="0.55" />
+                  <rect x="112" y="110" width="26" height="62" rx="6" opacity="0.7" />
+                  <rect x="146" y="110" width="62" height="26" rx="6" opacity="0.85" />
+                  <rect x="146" y="144" width="62" height="28" rx="6" opacity="0.4" />
+                </g>
+                <!-- incoming modules -->
+                <g fill="white" stroke="currentColor" stroke-width="2">
+                  <rect x="34" y="60" width="40" height="40" rx="8" />
+                  <rect x="246" y="150" width="40" height="40" rx="8" />
+                  <rect x="250" y="46" width="30" height="30" rx="7" />
+                  <rect x="40" y="156" width="30" height="30" rx="7" />
+                </g>
+                <!-- connectors -->
+                <g stroke="currentColor" stroke-width="2" opacity="0.4">
+                  <line x1="74" y1="80" x2="96" y2="88" />
+                  <line x1="246" y1="170" x2="224" y2="150" />
+                  <line x1="250" y1="61" x2="224" y2="80" />
+                  <line x1="70" y1="171" x2="96" y2="152" />
+                </g>
+                <!-- spark -->
+                <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="160" y1="24" x2="160" y2="40" />
+                  <line x1="150" y1="30" x2="170" y2="30" />
+                </g>
+              </svg>
+            </div>
+            <div class="bento-body">
+              <span class="bento-eyebrow">{{ forge.eyebrow }}</span>
+              <h3 class="bento-name">{{ forge.name }}</h3>
+              <p class="bento-tag">{{ forge.tagline }}</p>
+              <ul class="bento-points">
+                <li v-for="h in forge.highlights.slice(0, 3)" :key="h">
+                  <span class="tick" aria-hidden="true"></span>{{ h }}
+                </li>
+              </ul>
+              <span class="bento-link">Explore Forge<span aria-hidden="true">→</span></span>
+            </div>
+          </RouterLink>
         </div>
       </div>
     </section>
@@ -490,6 +544,12 @@ onUnmounted(() => observer?.disconnect())
 .bento-channelpilot{ grid-column: 2 / 3; grid-row: 1 / 2; }
 .bento-workforce   { grid-column: 1 / 2; grid-row: 2 / 3; }
 .bento-nexus       { grid-column: 2 / 3; grid-row: 2 / 3; }
+.bento-forge       { grid-column: 1 / 3; grid-row: 3 / 4; min-height: 0; }
+
+/* Forge is a wide, horizontal feature card on desktop */
+.bento-forge { flex-direction: row; align-items: stretch; }
+.bento-forge .bento-art { width: 42%; height: auto; }
+.bento-forge .bento-body { flex: 1; justify-content: center; }
 
 .bento-art {
   position: relative;
@@ -704,10 +764,12 @@ onUnmounted(() => observer?.disconnect())
 /* ===== Responsive ===== */
 @media (max-width: 980px) {
   .bento { grid-template-columns: 1fr; }
-  .bento-campus, .bento-channelpilot, .bento-workforce, .bento-nexus {
+  .bento-campus, .bento-channelpilot, .bento-workforce, .bento-nexus, .bento-forge {
     grid-column: 1 / -1;
     grid-row: auto;
   }
+  .bento-forge { flex-direction: column; }
+  .bento-forge .bento-art { width: 100%; height: 240px; }
   .pillar-grid { grid-template-columns: 1fr; }
   .industries-grid { grid-template-columns: 1fr 1fr; }
   .inline-cta { flex-direction: column; text-align: center; padding: 32px 24px; }

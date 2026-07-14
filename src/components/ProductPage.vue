@@ -15,6 +15,15 @@ const otherProducts = computed(() =>
   products.filter((p) => p.id !== props.productId).slice(0, 3)
 )
 
+const hasNumericPricing = computed(() =>
+  !!product.value.pricing?.plans.some(
+    (pl) =>
+      pl.prices.monthly != null ||
+      pl.prices.quarterly != null ||
+      pl.prices.yearly != null
+  )
+)
+
 type BillingCycle = 'monthly' | 'quarterly' | 'yearly'
 const billingCycle = ref<BillingCycle>('yearly')
 
@@ -150,7 +159,7 @@ onUnmounted(() => observer?.disconnect())
           <p v-if="product.pricing.intro" class="section-subtitle">{{ product.pricing.intro }}</p>
         </header>
 
-        <div class="cycle-toggle fade-in" role="tablist" aria-label="Billing cycle">
+        <div class="cycle-toggle fade-in" role="tablist" aria-label="Billing cycle" v-if="hasNumericPricing">
           <button
             v-for="opt in cycleOptions"
             :key="opt.value"
