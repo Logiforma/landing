@@ -1,48 +1,114 @@
-# landing-site
+# Logiforma — Landing
 
-This template should help get you started developing with Vue 3 in Vite.
+The public marketing website for Logiforma (**logiforma.dev**). A Vue 3 + Vite
+single-page app that presents the product suite — Campus, ChannelPilot,
+Workforce, Nexus and Forge — along with pricing, company and contact pages.
 
-## Recommended IDE Setup
+## Short description
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+> Marketing site for the Logiforma platform, built with Vue 3 + Vite and
+> deployed to S3 + CloudFront via the Atlas infrastructure contract.
 
-## Recommended Browser Setup
+## Tech stack
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+- **Vue 3** (Composition API, `<script setup>`) + **TypeScript**
+- **Vite** for the dev server and production bundling
+- **vue-router** for client-side routing
+- **ESLint** + **oxlint** / **oxfmt** for linting and formatting
+- Sitemap generated at build time from the route table
 
-## Type Support for `.vue` Imports in TS
+## Project structure
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+```
+src/
+  App.vue                 # Root layout (NavBar + <RouterView> + FooterSection)
+  main.ts                 # App bootstrap + router mount
+  router/                 # Routes and per-route SEO meta
+  data/products.ts        # Single source of truth for the product suite
+  components/
+    NavBar.vue            # Top nav + products dropdown
+    FooterSection.vue     # Site footer
+    ProductPage.vue       # Data-driven product detail template
+    ProductIcon.vue       # Per-product graphical SVG icons
+  views/
+    HomeView.vue          # Landing page
+    ProductsView.vue      # Product suite overview (bento grid)
+    PricingView.vue       # Cross-product pricing summary
+    AboutView.vue         # Company page
+    ContactView.vue       # Get a demo / contact
+    PrivacyView.vue       # Privacy policy
+    TermsView.vue         # Terms of service
+    products/             # Thin per-product wrappers over ProductPage
+scripts/
+  generate-sitemap.ts     # Emits dist/sitemap.xml after build
+```
 
-## Customize configuration
+Products are defined once in [`src/data/products.ts`](src/data/products.ts).
+Adding a product there flows automatically into the home grid, products page,
+pricing summary and navigation — you only need to add a route and a
+`views/products/*View.vue` wrapper.
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+## Getting started
 
-## Project Setup
+Requires Node `^20.19.0 || >=22.12.0`.
 
 ```sh
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+### Develop (hot reload)
 
 ```sh
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+### Type-check, build and generate the sitemap
 
 ```sh
 npm run build
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+### Preview the production build
+
+```sh
+npm run preview
+```
+
+### Lint and format
 
 ```sh
 npm run lint
+npm run format
 ```
+
+## Deployment
+
+Deployment is automated via GitHub Actions
+([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) — pushing to a
+tracked branch builds and ships the site:
+
+| Branch | Environment |
+| ------ | ----------- |
+| `dev`  | `dev`       |
+| `main` | `prod`      |
+
+This repo **does not create any AWS resources**. Infrastructure (the S3 bucket,
+CloudFront distribution, ACM certificate, Cloudflare DNS and the OIDC deploy
+role) is owned by the `Logiforma/atlas` repository. The workflow:
+
+1. Assumes the Atlas `landing-deployer` role via GitHub OIDC.
+2. Reads the bucket and distribution ID from the Atlas SSM contract at
+   `/logiforma/<env>/landing/*`.
+3. Syncs `dist/` to S3 (immutable caching for fingerprinted `assets/`,
+   revalidate-always for `index.html` and other files).
+4. Invalidates the CloudFront cache.
+
+Atlas must be deployed for the target environment **before** the first Landing
+deploy, and the environment's `AWS_ROLE_ARN` secret must point at the Atlas
+`logiforma-landing-deployer-<env>` role.
+
+## IDE setup
+
+[VS Code](https://code.visualstudio.com/) +
+[Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar)
+(disable Vetur). Type checking uses `vue-tsc` in place of `tsc`.
