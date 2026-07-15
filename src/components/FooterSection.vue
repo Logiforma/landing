@@ -41,7 +41,7 @@ const links = {
           <address class="footer-address">
             Logiforma Private Limited,<br />
             WeWork — Manyata Redwood, 9th Floor, Block D3,<br />
-            Manyata Tech Park, Bangalore — 560045, India
+            Manyata Tech Park, Bangalore — 560045, Karnataka, India
           </address>
         </div>
 
