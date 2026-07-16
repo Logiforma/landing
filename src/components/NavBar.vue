@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 const route = useRoute()
 const scrolled = ref(false)
 const mobileOpen = ref(false)
 const productsOpen = ref(false)
+
+// Unified login lives at auth.<this apex> — env-correct on logiforma.com
+// and logiforma.dev alike; local dev falls back to the dev broker.
+const authUrl = computed(() => {
+  const host = window.location.hostname
+  if (host === 'localhost' || host === '127.0.0.1') return 'https://auth.logiforma.dev'
+  return `https://auth.${host.replace(/^www\./, '')}`
+})
 
 const navLinks = [
   { name: 'Products', path: '/products' },
@@ -90,6 +98,7 @@ onUnmounted(() => {
           {{ link.name }}
         </RouterLink>
 
+        <a :href="authUrl" class="btn btn-outline nav-cta">Log in</a>
         <RouterLink to="/contact" class="btn btn-accent nav-cta">
           Get a demo
         </RouterLink>
@@ -139,6 +148,7 @@ onUnmounted(() => {
           </RouterLink>
         </div>
 
+        <a :href="authUrl" class="btn btn-outline overlay-cta" @click="closeMobile">Log in</a>
         <RouterLink to="/contact" class="btn btn-accent overlay-cta" @click="closeMobile">
           Get a demo
         </RouterLink>
