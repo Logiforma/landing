@@ -8,6 +8,7 @@ name: Deploy Landing
 on:
   push:
     branches: [dev, main]
+  pull_request:
   workflow_dispatch:
     inputs:
       environment:
@@ -30,8 +31,23 @@ env:
   AWS_REGION: ap-south-1 # matches the Atlas terragrunt unit path
 
 jobs:
+  # Credential-less unit tests — run on PRs too; deploys require them green.
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install
+      - name: Run tests
+        run: npm test
+
   determine-environment:
     name: Determine Environment
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     outputs:
       environment: ${{ steps.env.outputs.environment }}
@@ -53,7 +69,8 @@ jobs:
 
   deploy:
     name: Deploy to ${{ needs.determine-environment.outputs.environment }}
-    needs: determine-environment
+    needs: [determine-environment, test]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: ${{ needs.determine-environment.outputs.environment }}
     env:
