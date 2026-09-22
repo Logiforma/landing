@@ -9,7 +9,7 @@ export const forge: ProductDetail = {
     accentSoft: "#ffe4e6",
     glyph: "Fg",
     formerly: "Custom-built products, operated on our cloud",
-    tagline: "Your product your business meets with our engineers our cloud.",
+    tagline: "Your product, your business meets with our engineers, our cloud.",
     shortDesc:
       "When an off-the-shelf product isn't enough, Forge tailors the Logiforma platform to your exact workflow — a bespoke solution we design, build, host and operate for you.",
     longDesc:
