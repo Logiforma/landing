@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import RouteLink from '@/components/shared/RouteLink.vue'
+import { EcoLink } from 'vue-ecosphere'
 
 const currentYear = new Date().getFullYear()
 
@@ -50,7 +50,7 @@ const links = {
           <h4 class="eyebrow lf-footer__heading">Products</h4>
           <ul class="lf-footer__links">
             <li v-for="link in links.products" :key="link.name">
-              <RouteLink :to="link.path">{{ link.name }}</RouteLink>
+              <EcoLink :to="link.path">{{ link.name }}</EcoLink>
             </li>
           </ul>
         </div>
@@ -59,7 +59,7 @@ const links = {
           <h4 class="eyebrow lf-footer__heading">Company</h4>
           <ul class="lf-footer__links">
             <li v-for="link in links.company" :key="link.name">
-              <RouteLink :to="link.path">{{ link.name }}</RouteLink>
+              <EcoLink :to="link.path">{{ link.name }}</EcoLink>
             </li>
           </ul>
         </div>
@@ -68,7 +68,7 @@ const links = {
           <h4 class="eyebrow lf-footer__heading">Legal</h4>
           <ul class="lf-footer__links">
             <li v-for="link in links.legal" :key="link.name">
-              <RouteLink :to="link.path">{{ link.name }}</RouteLink>
+              <EcoLink :to="link.path">{{ link.name }}</EcoLink>
             </li>
           </ul>
         </div>

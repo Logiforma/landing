@@ -6,7 +6,7 @@ import ProductPricingGrid from '@/components/pricing/ProductPricingGrid.vue'
 import AiCallout from '@/components/pricing/AiCallout.vue'
 import FaqSection from '@/components/pricing/FaqSection.vue'
 import CtaRow from '@/components/shared/CtaRow.vue'
-import RouteButton from '@/components/shared/RouteButton.vue'
+import { EcoButton } from 'vue-ecosphere'
 
 useScrollReveal()
 </script>
@@ -24,7 +24,7 @@ useScrollReveal()
           Multi-product bundles, multi-campus universities and large enterprises &mdash; we&rsquo;ll
           scope it for you.
           <template #action>
-            <RouteButton to="/contact" variant="primary">Request a proposal</RouteButton>
+            <EcoButton to="/contact" variant="primary">Request a proposal</EcoButton>
           </template>
         </CtaRow>
       </div>

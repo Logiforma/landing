@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ProductDetail } from '@/data/products/types'
 import PageHero from '@/components/shared/PageHero.vue'
-import RouteButton from '@/components/shared/RouteButton.vue'
+import { EcoButton } from 'vue-ecosphere'
 import HeroChips from './HeroChips.vue'
 
 defineProps<{ products: ProductDetail[] }>()
@@ -18,10 +18,10 @@ defineProps<{ products: ProductDetail[] }>()
       products that connect your teams, your data and your operations.
     </p>
     <div class="lf-home-hero__actions fade-in">
-      <RouteButton to="/products" variant="primary" icon-end="arrow-right-line"
-        >Explore products</RouteButton
+      <EcoButton to="/products" variant="primary" icon-end="arrow-right-line"
+        >Explore products</EcoButton
       >
-      <RouteButton to="/contact" variant="secondary">Talk to us</RouteButton>
+      <EcoButton to="/contact" variant="secondary">Talk to us</EcoButton>
     </div>
     <ul class="caption lf-home-hero__meta fade-in">
       <li>GDPR &amp; DPDP compliant</li>

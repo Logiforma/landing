@@ -5,7 +5,7 @@ import BentoGrid from '@/components/products/BentoGrid.vue'
 import PlatformPillars from '@/components/products/PlatformPillars.vue'
 import IndustriesSection from '@/components/products/IndustriesSection.vue'
 import CtaRow from '@/components/shared/CtaRow.vue'
-import RouteButton from '@/components/shared/RouteButton.vue'
+import { EcoButton } from 'vue-ecosphere'
 
 useScrollReveal()
 </script>
@@ -22,7 +22,7 @@ useScrollReveal()
         <CtaRow title="Need help choosing the right product?" class="fade-in">
           We&rsquo;ll walk you through the platform and tailor it to your operations.
           <template #action>
-            <RouteButton to="/contact" variant="primary">Talk to us</RouteButton>
+            <EcoButton to="/contact" variant="primary">Talk to us</EcoButton>
           </template>
         </CtaRow>
       </div>

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { EcoPlanCard } from 'vue-ecosphere'
+import { EcoPlanCard, EcoButton } from 'vue-ecosphere'
 import type { PricingPlan } from '@/data/products/types'
-import RouteButton from '@/components/shared/RouteButton.vue'
 
 type BillingCycle = 'monthly' | 'quarterly' | 'yearly'
 
@@ -39,9 +38,9 @@ const period = computed(() =>
     :picked="plan.highlighted"
   >
     <template #action>
-      <RouteButton to="/contact" :variant="plan.highlighted ? 'primary' : 'secondary'" wide>
+      <EcoButton to="/contact" :variant="plan.highlighted ? 'primary' : 'secondary'" wide>
         {{ plan.ctaLabel || 'Get started' }}
-      </RouteButton>
+      </EcoButton>
     </template>
   </EcoPlanCard>
 </template>

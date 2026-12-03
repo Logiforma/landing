@@ -6,7 +6,7 @@ import CoreValues from '@/components/about/CoreValues.vue'
 import OurApproach from '@/components/about/OurApproach.vue'
 import LookingAhead from '@/components/about/LookingAhead.vue'
 import CtaRow from '@/components/shared/CtaRow.vue'
-import RouteButton from '@/components/shared/RouteButton.vue'
+import { EcoButton } from 'vue-ecosphere'
 
 useScrollReveal()
 </script>
@@ -24,7 +24,7 @@ useScrollReveal()
         <CtaRow title="Want to see what we’re building?" class="fade-in">
           Take a tour of the products that run on Logiforma.
           <template #action>
-            <RouteButton to="/products" variant="primary">Explore products</RouteButton>
+            <EcoButton to="/products" variant="primary">Explore products</EcoButton>
           </template>
         </CtaRow>
       </div>

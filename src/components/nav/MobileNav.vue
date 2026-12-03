@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { EcoButton, EcoDrawer, EcoNavItem, EcoNavSection } from 'vue-ecosphere'
-import RouteButton from '@/components/shared/RouteButton.vue'
 import { productIcon } from '@/components/productIcons'
 
 defineProps<{
@@ -41,7 +40,7 @@ function close() {
 
       <div class="lf-mobile-nav__ctas">
         <EcoButton variant="secondary" wide :href="authUrl" @click="close">Log in</EcoButton>
-        <RouteButton to="/contact" variant="primary" wide @click="close">Get a demo</RouteButton>
+        <EcoButton to="/contact" variant="primary" wide @click="close">Get a demo</EcoButton>
       </div>
     </nav>
   </EcoDrawer>

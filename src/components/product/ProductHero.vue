@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { EcoButton, EcoTags } from 'vue-ecosphere'
+import { EcoButton, EcoTags, EcoLink } from 'vue-ecosphere'
 import type { ProductDetail } from '@/data/products/types'
 import PageHero from '@/components/shared/PageHero.vue'
-import RouteButton from '@/components/shared/RouteButton.vue'
-import RouteLink from '@/components/shared/RouteLink.vue'
 
 defineProps<{ product: ProductDetail }>()
 </script>
@@ -12,7 +10,7 @@ defineProps<{ product: ProductDetail }>()
   <PageHero :eyebrow="product.eyebrow" :title="product.name">
     <template #top>
       <nav class="caption lf-crumbs fade-in" aria-label="Breadcrumb">
-        <RouteLink to="/products">Products</RouteLink>
+        <EcoLink to="/products">Products</EcoLink>
         <span aria-hidden="true">/</span>
         <span>{{ product.name }}</span>
       </nav>
@@ -24,9 +22,9 @@ defineProps<{ product: ProductDetail }>()
     <p class="subhead fade-in">{{ product.tagline }}</p>
     <p class="body-sm lf-product-hero__desc fade-in">{{ product.longDesc }}</p>
     <div class="lf-product-hero__actions fade-in">
-      <RouteButton to="/contact" variant="primary">Get a demo</RouteButton>
+      <EcoButton to="/contact" variant="primary">Get a demo</EcoButton>
       <EcoButton v-if="product.pricing" variant="secondary" href="#pricing">See pricing</EcoButton>
-      <RouteButton v-else to="/pricing" variant="secondary">See pricing</RouteButton>
+      <EcoButton v-else to="/pricing" variant="secondary">See pricing</EcoButton>
     </div>
     <EcoTags :items="product.highlights" class="fade-in" />
   </PageHero>

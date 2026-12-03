@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { EcoCard } from 'vue-ecosphere'
-import RouteButton from '@/components/shared/RouteButton.vue'
+import { EcoCard, EcoButton } from 'vue-ecosphere'
 </script>
 
 <template>
@@ -21,7 +20,7 @@ import RouteButton from '@/components/shared/RouteButton.vue'
             </p>
           </div>
           <div class="lf-ai__action">
-            <RouteButton to="/contact" variant="primary">Talk to us about AI Pro</RouteButton>
+            <EcoButton to="/contact" variant="primary">Talk to us about AI Pro</EcoButton>
           </div>
         </div>
       </EcoCard>

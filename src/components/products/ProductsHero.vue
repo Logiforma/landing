@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import PageHero from '@/components/shared/PageHero.vue'
-import RouteButton from '@/components/shared/RouteButton.vue'
+import { EcoButton } from 'vue-ecosphere'
 </script>
 
 <template>
@@ -14,10 +14,8 @@ import RouteButton from '@/components/shared/RouteButton.vue'
       people ops and data — connected by a single, intelligent foundation.
     </p>
     <div class="lf-products-hero__actions fade-in">
-      <RouteButton to="/contact" variant="primary" icon-end="arrow-right-line"
-        >Get a demo</RouteButton
-      >
-      <RouteButton to="/pricing" variant="secondary">See pricing</RouteButton>
+      <EcoButton to="/contact" variant="primary" icon-end="arrow-right-line">Get a demo</EcoButton>
+      <EcoButton to="/pricing" variant="secondary">See pricing</EcoButton>
     </div>
   </PageHero>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ProductDetail } from '@/data/products/types'
-import RouteButton from '@/components/shared/RouteButton.vue'
+import { EcoButton } from 'vue-ecosphere'
 import { productIcon } from '@/components/productIcons'
 
 defineProps<{ products: ProductDetail[] }>()
@@ -8,7 +8,7 @@ defineProps<{ products: ProductDetail[] }>()
 
 <template>
   <div class="lf-hero-chips">
-    <RouteButton
+    <EcoButton
       v-for="p in products"
       :key="p.id"
       :to="p.slug"
@@ -17,7 +17,7 @@ defineProps<{ products: ProductDetail[] }>()
       :icon="productIcon(p.id)"
     >
       {{ p.name }}
-    </RouteButton>
+    </EcoButton>
   </div>
 </template>
 

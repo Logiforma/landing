@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { EcoButton, EcoIcon, EcoMenu } from 'vue-ecosphere'
-import RouteButton from '@/components/shared/RouteButton.vue'
 import ProductIcon from '@/components/ProductIcon.vue'
 
 defineProps<{
@@ -53,18 +52,18 @@ const inProducts = computed(() => route.path.startsWith('/products'))
       </template>
     </EcoMenu>
 
-    <RouteButton
+    <EcoButton
       v-for="link in navLinks.slice(1)"
       :key="link.path"
       :to="link.path"
       variant="tertiary"
     >
       {{ link.name }}
-    </RouteButton>
+    </EcoButton>
 
     <span class="lf-desktop-nav__ctas">
       <EcoButton variant="secondary" :href="authUrl">Log in</EcoButton>
-      <RouteButton to="/contact" variant="primary">Get a demo</RouteButton>
+      <EcoButton to="/contact" variant="primary">Get a demo</EcoButton>
     </span>
   </nav>
 </template>
@@ -83,12 +82,11 @@ const inProducts = computed(() => route.path.startsWith('/products'))
 }
 
 /*
- * Workaround: vue-ecosphere 1.1.0 does not show which topbar destination is current. Remove once
- * a release has https://github.com/bacon-delight/vue-ecosphere/pull/19 (it styles
- * `.btn--tertiary[aria-current="page"]` the same way). The Products trigger marks the section
- * with aria-current="true", which that rule does not cover.
+ * Ecosphere marks the current page's tertiary button (`aria-current="page"`). The Products
+ * trigger marks the whole section with aria-current="true", which that rule does not cover,
+ * so it gets the same look here.
  */
-.lf-desktop-nav :deep(.btn--tertiary[aria-current]) {
+.lf-desktop-nav :deep(.btn--tertiary[aria-current='true']) {
   background: var(--surface-sunken);
   color: var(--text-primary);
 }
