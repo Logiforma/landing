@@ -5,8 +5,6 @@ export const nexus: ProductDetail = {
     slug: "/products/nexus",
     eyebrow: "Data Infrastructure",
     name: "Nexus",
-    accent: "#7c3aed",
-    accentSoft: "#ede9fe",
     glyph: "Nx",
     formerly: "formerly Core Data Platform",
     tagline: "The connective tissue of your enterprise data.",

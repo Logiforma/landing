@@ -5,8 +5,6 @@ export const campus: ProductDetail = {
     slug: "/products/campus",
     eyebrow: "Education",
     name: "Campus",
-    accent: "#2563eb",
-    accentSoft: "#e6efff",
     glyph: "Cm",
     formerly: "For schools, colleges and universities",
     tagline: "A modern operating system for educational institutions.",

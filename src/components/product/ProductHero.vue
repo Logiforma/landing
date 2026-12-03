@@ -1,125 +1,57 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { EcoButton, EcoTags } from 'vue-ecosphere'
 import type { ProductDetail } from '@/data/products/types'
+import PageHero from '@/components/shared/PageHero.vue'
+import RouteButton from '@/components/shared/RouteButton.vue'
+import RouteLink from '@/components/shared/RouteLink.vue'
 
 defineProps<{ product: ProductDetail }>()
 </script>
 
 <template>
-  <section class="page-hero">
-    <div class="container">
-      <nav class="breadcrumb fade-in" aria-label="Breadcrumb">
-        <RouterLink to="/products">Products</RouterLink>
+  <PageHero :eyebrow="product.eyebrow" :title="product.name">
+    <template #top>
+      <nav class="caption lf-crumbs fade-in" aria-label="Breadcrumb">
+        <RouteLink to="/products">Products</RouteLink>
         <span aria-hidden="true">/</span>
         <span>{{ product.name }}</span>
       </nav>
+    </template>
 
-      <span class="section-label fade-in">{{ product.eyebrow }}</span>
-      <h1 class="page-hero-title fade-in">{{ product.name }}</h1>
-      <p v-if="product.formerly" class="formerly fade-in">{{ product.formerly }}</p>
-      <p class="hero-tagline fade-in">{{ product.tagline }}</p>
-      <p class="hero-desc fade-in">{{ product.longDesc }}</p>
-
-      <div class="hero-cta fade-in">
-        <RouterLink to="/contact" class="btn btn-accent">Get a demo</RouterLink>
-        <a v-if="product.pricing" href="#pricing" class="btn btn-outline">See pricing</a>
-        <RouterLink v-else to="/pricing" class="btn btn-outline">See pricing</RouterLink>
-      </div>
-
-      <ul class="highlights fade-in">
-        <li v-for="h in product.highlights" :key="h">
-          <span class="dot" aria-hidden="true"></span>{{ h }}
-        </li>
-      </ul>
+    <p v-if="product.formerly" class="caption lf-product-hero__formerly fade-in">
+      {{ product.formerly }}
+    </p>
+    <p class="subhead fade-in">{{ product.tagline }}</p>
+    <p class="body-sm lf-product-hero__desc fade-in">{{ product.longDesc }}</p>
+    <div class="lf-product-hero__actions fade-in">
+      <RouteButton to="/contact" variant="primary">Get a demo</RouteButton>
+      <EcoButton v-if="product.pricing" variant="secondary" href="#pricing">See pricing</EcoButton>
+      <RouteButton v-else to="/pricing" variant="secondary">See pricing</RouteButton>
     </div>
-  </section>
+    <EcoTags :items="product.highlights" class="fade-in" />
+  </PageHero>
 </template>
 
 <style scoped>
-.page-hero {
-  padding: calc(var(--nav-height) + 64px) 0 56px;
-  border-bottom: 1px solid var(--color-border);
-  background: linear-gradient(180deg, var(--color-bg-soft) 0%, var(--color-white) 100%);
-}
-
-.breadcrumb {
+.lf-crumbs {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-  margin-bottom: 24px;
-}
-.breadcrumb a {
-  color: var(--color-text-muted);
-  transition: color var(--transition);
-}
-.breadcrumb a:hover { color: var(--color-text); }
-.breadcrumb span[aria-hidden] { color: var(--color-text-dim); }
-
-.page-hero-title {
-  font-size: clamp(2.5rem, 6vw, 4.25rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  color: var(--color-text);
-  margin-bottom: 6px;
+  gap: var(--sp-8);
+  margin-bottom: var(--sp-24);
 }
 
-.formerly {
-  font-size: 0.9375rem;
-  color: var(--color-text-dim);
-  font-style: italic;
-  margin-bottom: 16px;
+.lf-product-hero__formerly {
+  margin-top: var(--sp-6);
 }
 
-.hero-tagline {
-  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  margin-bottom: 18px;
-  max-width: 720px;
-  line-height: 1.4;
+.lf-product-hero__desc {
+  margin-top: var(--sp-16);
 }
 
-.hero-desc {
-  font-size: 1.0625rem;
-  color: var(--color-text-muted);
-  line-height: 1.7;
-  max-width: 720px;
-  margin-bottom: 32px;
-}
-
-.hero-cta {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 32px;
-}
-
-.highlights {
+.lf-product-hero__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  font-size: 0.875rem;
-  color: var(--color-text-secondary);
-}
-
-.highlights li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  flex-shrink: 0;
-}
-
-@media (max-width: 560px) {
-  .page-hero { padding-top: calc(var(--nav-height) + 40px); }
+  gap: var(--gap-inline);
+  margin: var(--sp-32) 0 var(--sp-24);
 }
 </style>

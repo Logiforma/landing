@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { EcoCard, EcoDisclosure, EcoDisclosureGroup } from 'vue-ecosphere'
+import SectionHeader from '@/components/shared/SectionHeader.vue'
+
 const faqs = [
   {
     q: 'How is each product priced?',
@@ -28,69 +31,24 @@ const faqs = [
 </script>
 
 <template>
-  <section class="section faq">
+  <section class="section">
     <div class="container">
-      <header class="section-header fade-in">
-        <span class="section-label">FAQ</span>
-        <h2 class="section-title">Common questions.</h2>
-      </header>
-      <div class="faq-list">
-        <details
-          v-for="(item, i) in faqs"
-          :key="i"
-          class="faq-item fade-in"
-          :style="{ transitionDelay: `${i * 0.04}s` }"
-        >
-          <summary>
-            <span>{{ item.q }}</span>
-            <span class="faq-icon" aria-hidden="true">+</span>
-          </summary>
-          <p>{{ item.a }}</p>
-        </details>
-      </div>
+      <SectionHeader eyebrow="FAQ" title="Common questions." class="fade-in" />
+
+      <EcoCard class="lf-faq fade-in">
+        <EcoDisclosureGroup>
+          <EcoDisclosure v-for="item in faqs" :key="item.q" :title="item.q">
+            {{ item.a }}
+          </EcoDisclosure>
+        </EcoDisclosureGroup>
+      </EcoCard>
     </div>
   </section>
 </template>
 
 <style scoped>
-.section-header {
-  text-align: center;
+.lf-faq {
   max-width: 720px;
-  margin: 0 auto 36px;
-}
-
-.faq-list { max-width: 720px; margin: 0 auto; }
-.faq-item {
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  margin-bottom: 12px;
-  transition: border-color var(--transition);
-}
-.faq-item:hover { border-color: var(--color-border-strong); }
-.faq-item summary {
-  list-style: none;
-  cursor: pointer;
-  padding: 18px 22px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: var(--color-text);
-}
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-icon {
-  font-size: 1.25rem;
-  color: var(--color-text-muted);
-  transition: transform var(--transition);
-}
-.faq-item[open] .faq-icon { transform: rotate(45deg); color: var(--color-accent); }
-.faq-item p {
-  padding: 0 22px 18px;
-  font-size: 0.9375rem;
-  color: var(--color-text-muted);
-  line-height: 1.65;
+  margin: 0 auto;
 }
 </style>

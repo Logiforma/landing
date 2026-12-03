@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { EcoBadge, EcoIcon } from 'vue-ecosphere'
 import type { ProductDetail } from '@/data/products/types'
+import LinkCard from '@/components/shared/LinkCard.vue'
 
 const props = defineProps<{ product: ProductDetail }>()
 
 const startingFrom = (() => {
   const p = props.product
   if (!p.pricing) return 'Custom'
-  const yearly = p.pricing.plans
-    .map((pl) => pl.prices.yearly)
-    .filter((v): v is number => v != null)
+  const yearly = p.pricing.plans.map((pl) => pl.prices.yearly).filter((v): v is number => v != null)
   if (yearly.length === 0) {
     return p.pricing.plans.find((pl) => pl.customLabel)?.customLabel ?? 'Custom'
   }
@@ -21,166 +20,95 @@ const startingPlan = props.product.pricing?.plans[0]?.name ?? ''
 </script>
 
 <template>
-  <RouterLink :to="`${product.slug}#pricing`" class="product-pricing-card fade-in">
-    <span class="product-eyebrow">{{ product.eyebrow }}</span>
-    <h2 class="product-name">{{ product.name }}</h2>
-    <p class="product-tagline">{{ product.tagline }}</p>
+  <LinkCard :to="`${product.slug}#pricing`" class="fade-in">
+    <p class="eyebrow">{{ product.eyebrow }}</p>
+    <h2 class="display-3 lf-summary__name">{{ product.name }}</h2>
+    <p class="body-sm lf-summary__tagline">{{ product.tagline }}</p>
 
-    <div class="price-block">
-      <span class="price-from">From</span>
-      <span class="price-amount">{{ startingFrom }}</span>
-      <span v-if="startingPlan" class="price-plan">· {{ startingPlan }} plan</span>
+    <div class="lf-summary__price">
+      <span class="eyebrow">From</span>
+      <span class="num num--lg">{{ startingFrom }}</span>
+      <span v-if="startingPlan" class="caption">· {{ startingPlan }} plan</span>
     </div>
-
-    <p v-if="product.pricing && product.pricing.plans[0]" class="price-unit">
+    <p v-if="product.pricing && product.pricing.plans[0]" class="caption">
       {{ product.pricing.plans[0].unit
       }}<template v-if="product.pricing.plans[0].prices.yearly != null"> · billed yearly</template>
     </p>
 
-    <ul v-if="product.pricing" class="plan-list">
+    <ul v-if="product.pricing" class="body-sm lf-summary__plans">
       <li v-for="plan in product.pricing.plans" :key="plan.name">
-        <span class="dot" :class="{ accent: plan.highlighted }" aria-hidden="true"></span>
-        <span class="plan-list-name">{{ plan.name }}</span>
-        <span v-if="plan.badge" class="plan-list-badge">{{ plan.badge }}</span>
+        <EcoIcon
+          :name="plan.highlighted ? 'checkbox-circle-line' : 'check-line'"
+          class="lf-summary__mark"
+          :class="{ 'lf-summary__mark--on': plan.highlighted }"
+        />
+        <b class="lf-summary__plan">{{ plan.name }}</b>
+        <EcoBadge
+          v-if="plan.badge"
+          :tone="plan.highlighted ? 'accent' : 'neutral'"
+          class="lf-summary__badge"
+        >
+          {{ plan.badge }}
+        </EcoBadge>
       </li>
     </ul>
 
-    <span class="product-link">
-      View {{ product.name }} pricing <span aria-hidden="true">→</span>
+    <span class="link lf-summary__more">
+      View {{ product.name }} pricing <EcoIcon name="arrow-right-line" class="arr" />
     </span>
-  </RouterLink>
+  </LinkCard>
 </template>
 
 <style scoped>
-.product-pricing-card {
+.lf-summary__name {
+  margin-top: var(--sp-12);
+}
+
+.lf-summary__tagline {
+  margin-top: var(--sp-6);
+}
+
+.lf-summary__price {
   display: flex;
-  flex-direction: column;
-  padding: 32px 30px;
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
-  position: relative;
-}
-
-.product-pricing-card:hover {
-  border-color: var(--color-border-strong);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lg);
-}
-
-.product-eyebrow {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--color-accent);
-  margin-bottom: 12px;
-}
-
-.product-name {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--color-text);
-  margin-bottom: 4px;
-}
-
-.product-tagline {
-  font-size: 0.9375rem;
-  color: var(--color-text-muted);
-  line-height: 1.55;
-  margin-bottom: 22px;
-}
-
-.price-block {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 4px;
   flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-8);
+  margin: var(--sp-20) 0 var(--sp-4);
 }
 
-.price-from {
-  font-size: 0.8125rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 700;
-  color: var(--color-text-muted);
-}
-
-.price-amount {
-  font-size: 1.875rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--color-text);
-  line-height: 1;
-}
-
-.price-plan {
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-  font-weight: 500;
-}
-
-.price-unit {
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-  margin-bottom: 20px;
-}
-
-.plan-list {
+.lf-summary__plans {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  border-top: 1px solid var(--color-border);
-  padding-top: 16px;
-  margin-bottom: 22px;
+  gap: var(--sp-8);
+  margin: var(--sp-16) 0 var(--sp-20);
+  padding-top: var(--sp-16);
+  border-top: 1px solid var(--border);
 }
 
-.plan-list li {
+.lf-summary__plans li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.875rem;
-  color: var(--color-text-secondary);
+  gap: var(--sp-8);
 }
 
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-text-dim);
-  flex-shrink: 0;
+.lf-summary__mark {
+  color: var(--text-muted);
 }
 
-.dot.accent { background: var(--color-accent); }
+.lf-summary__mark--on {
+  color: var(--accent);
+}
 
-.plan-list-name { font-weight: 600; color: var(--color-text); }
+.lf-summary__plan {
+  color: var(--text-primary);
+}
 
-.plan-list-badge {
+.lf-summary__badge {
   margin-left: auto;
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--color-bg-soft);
-  color: var(--color-text-secondary);
-  border: 1px solid var(--color-border);
 }
 
-.product-link {
+.lf-summary__more {
+  align-self: flex-start;
   margin-top: auto;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-accent);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: gap var(--transition);
 }
-
-.product-pricing-card:hover .product-link { gap: 8px; }
 </style>

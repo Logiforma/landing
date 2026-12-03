@@ -5,8 +5,6 @@ export const workforce: ProductDetail = {
     slug: "/products/workforce",
     eyebrow: "People Operations",
     name: "Workforce",
-    accent: "#10b981",
-    accentSoft: "#d1fae5",
     glyph: "Wf",
     tagline: "A modern home for your people operations.",
     shortDesc:

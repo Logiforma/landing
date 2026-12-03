@@ -24,7 +24,5 @@ export const productSummaries = products.map((p) => ({
   tagline: p.tagline,
   shortDesc: p.shortDesc,
   highlights: p.highlights,
-  accent: p.accent,
-  accentSoft: p.accentSoft,
   glyph: p.glyph,
 }));

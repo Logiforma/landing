@@ -1,7 +1,7 @@
 <template>
   <svg class="forge-art" viewBox="0 0 320 240" fill="none">
     <!-- build canvas outline -->
-    <rect x="96" y="56" width="128" height="128" rx="16" fill="rgba(255,255,255,0.9)" />
+    <rect x="96" y="56" width="128" height="128" rx="16" class="lf-art-paper" fill-opacity="0.9" />
     <rect x="96" y="56" width="128" height="128" rx="16" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 7" opacity="0.5" />
     <!-- assembled bespoke blocks -->
     <g fill="currentColor">
@@ -12,7 +12,7 @@
       <rect x="146" y="144" width="62" height="28" rx="6" opacity="0.4" />
     </g>
     <!-- incoming modules -->
-    <g fill="white" stroke="currentColor" stroke-width="2">
+    <g class="lf-art-paper" stroke="currentColor" stroke-width="2">
       <rect x="34" y="60" width="40" height="40" rx="8" />
       <rect x="246" y="150" width="40" height="40" rx="8" />
       <rect x="250" y="46" width="30" height="30" rx="7" />
@@ -32,3 +32,9 @@
     </g>
   </svg>
 </template>
+
+<style scoped>
+.lf-art-paper {
+  fill: var(--surface);
+}
+</style>

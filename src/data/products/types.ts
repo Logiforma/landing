@@ -39,10 +39,6 @@ export interface ProductDetail {
   useCases: { title: string; desc: string }[];
   metrics?: { value: string; label: string }[];
   pricing?: ProductPricing;
-  /** Hex used for per-product accents on cards/illustrations. */
-  accent: string;
-  /** Soft tint of the same hue, used for backgrounds. */
-  accentSoft: string;
   /** Short symbolic glyph (1–3 chars) used in product mark. */
   glyph: string;
 }

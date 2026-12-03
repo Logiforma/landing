@@ -5,8 +5,6 @@ export const channelpilot: ProductDetail = {
     slug: "/products/channelpilot",
     eyebrow: "Distribution · Infor M3",
     name: "ChannelPilot",
-    accent: "#f59e0b",
-    accentSoft: "#fef3c7",
     glyph: "Cp",
     formerly: "formerly known as Infor M3 — Channel Plan",
     tagline: "Channel and distribution planning, native to Infor M3.",

@@ -8,13 +8,13 @@
     </g>
     <!-- core stack -->
     <g>
-      <ellipse cx="160" cy="92" rx="48" ry="14" fill="white" stroke="currentColor" stroke-width="2" />
-      <rect x="112" y="92" width="96" height="20" fill="white" stroke="currentColor" stroke-width="2" />
-      <ellipse cx="160" cy="112" rx="48" ry="14" fill="white" stroke="currentColor" stroke-width="2" />
+      <ellipse cx="160" cy="92" rx="48" ry="14" class="lf-art-paper" stroke="currentColor" stroke-width="2" />
+      <rect x="112" y="92" width="96" height="20" class="lf-art-paper" stroke="currentColor" stroke-width="2" />
+      <ellipse cx="160" cy="112" rx="48" ry="14" class="lf-art-paper" stroke="currentColor" stroke-width="2" />
 
-      <ellipse cx="160" cy="120" rx="48" ry="14" fill="white" stroke="currentColor" stroke-width="2" />
-      <rect x="112" y="120" width="96" height="20" fill="white" stroke="currentColor" stroke-width="2" />
-      <ellipse cx="160" cy="140" rx="48" ry="14" fill="white" stroke="currentColor" stroke-width="2" />
+      <ellipse cx="160" cy="120" rx="48" ry="14" class="lf-art-paper" stroke="currentColor" stroke-width="2" />
+      <rect x="112" y="120" width="96" height="20" class="lf-art-paper" stroke="currentColor" stroke-width="2" />
+      <ellipse cx="160" cy="140" rx="48" ry="14" class="lf-art-paper" stroke="currentColor" stroke-width="2" />
 
       <ellipse cx="160" cy="148" rx="48" ry="14" fill="currentColor" />
     </g>
@@ -29,3 +29,9 @@
     </g>
   </svg>
 </template>
+
+<style scoped>
+.lf-art-paper {
+  fill: var(--surface);
+}
+</style>

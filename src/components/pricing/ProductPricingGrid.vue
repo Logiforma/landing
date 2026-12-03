@@ -8,7 +8,7 @@ defineProps<{ products: ProductDetail[] }>()
 <template>
   <section class="section">
     <div class="container">
-      <div class="product-pricing-grid">
+      <div class="lf-cols lf-cols--2">
         <PricingSummaryCard
           v-for="(p, i) in products"
           :key="p.id"
@@ -19,15 +19,3 @@ defineProps<{ products: ProductDetail[] }>()
     </div>
   </section>
 </template>
-
-<style scoped>
-.product-pricing-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-}
-
-@media (max-width: 880px) {
-  .product-pricing-grid { grid-template-columns: 1fr; }
-}
-</style>

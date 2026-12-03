@@ -10,10 +10,9 @@ useScrollReveal()
 <template>
   <div class="contact-page">
     <ContactHero />
-
     <section class="section">
       <div class="container">
-        <div class="contact-grid">
+        <div class="lf-contact-grid">
           <ContactInfo />
           <ContactForm />
         </div>
@@ -23,14 +22,17 @@ useScrollReveal()
 </template>
 
 <style scoped>
-.contact-grid {
+.lf-contact-grid {
   display: grid;
   grid-template-columns: 1fr 1.3fr;
-  gap: 56px;
+  gap: var(--sp-56);
   align-items: start;
 }
 
 @media (max-width: 880px) {
-  .contact-grid { grid-template-columns: 1fr; gap: 32px; }
+  .lf-contact-grid {
+    grid-template-columns: 1fr;
+    gap: var(--sp-32);
+  }
 }
 </style>

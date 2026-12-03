@@ -1,103 +1,52 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { EcoIcon } from 'vue-ecosphere'
 import type { ProductDetail } from '@/data/products/types'
+import SectionHeader from '@/components/shared/SectionHeader.vue'
+import LinkCard from '@/components/shared/LinkCard.vue'
 
 defineProps<{ products: ProductDetail[] }>()
 </script>
 
 <template>
-  <section class="section others">
+  <section class="section">
     <div class="container">
-      <header class="section-header fade-in">
-        <span class="section-label">Also on Logiforma</span>
-        <h2 class="section-title">Explore the rest of the platform.</h2>
-      </header>
+      <SectionHeader
+        eyebrow="Also on Logiforma"
+        title="Explore the rest of the platform."
+        class="fade-in"
+      />
 
-      <div class="other-grid">
-        <RouterLink
+      <div class="lf-cols lf-cols--3">
+        <LinkCard
           v-for="(p, i) in products"
           :key="p.id"
           :to="p.slug"
-          class="other-card fade-in"
+          class="fade-in"
           :style="{ transitionDelay: `${i * 0.05}s` }"
         >
-          <span class="other-eyebrow">{{ p.eyebrow }}</span>
-          <h3 class="other-name">{{ p.name }}</h3>
-          <p class="other-tagline">{{ p.tagline }}</p>
-          <span class="other-link">Learn more <span aria-hidden="true">→</span></span>
-        </RouterLink>
+          <p class="eyebrow">{{ p.eyebrow }}</p>
+          <h3 class="display-3 lf-other__name">{{ p.name }}</h3>
+          <p class="body-sm lf-other__tagline">{{ p.tagline }}</p>
+          <span class="link lf-other__more">
+            Learn more <EcoIcon name="arrow-right-line" class="arr" />
+          </span>
+        </LinkCard>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.section-header {
-  text-align: center;
-  max-width: 720px;
-  margin: 0 auto 48px;
+.lf-other__name {
+  margin-top: var(--sp-12);
 }
 
-.other-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-
-.other-card {
-  display: flex;
-  flex-direction: column;
-  padding: 28px;
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  transition: all var(--transition);
-}
-
-.other-card:hover {
-  border-color: var(--color-border-strong);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.other-eyebrow {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--color-accent);
-  margin-bottom: 10px;
-}
-
-.other-name {
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--color-text);
-  margin-bottom: 6px;
-}
-
-.other-tagline {
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-  margin-bottom: 18px;
+.lf-other__tagline {
   flex: 1;
+  margin: var(--sp-6) 0 var(--sp-16);
 }
 
-.other-link {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-accent);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: gap var(--transition);
-}
-
-.other-card:hover .other-link { gap: 8px; }
-
-@media (max-width: 880px) {
-  .other-grid { grid-template-columns: 1fr; }
+.lf-other__more {
+  align-self: flex-start;
 }
 </style>

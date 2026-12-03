@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import SectionHeader from '@/components/shared/SectionHeader.vue'
+import FeatureCard from '@/components/shared/FeatureCard.vue'
+
 const pillars = [
   {
     title: 'Connected applications',
@@ -16,84 +19,25 @@ const pillars = [
 </script>
 
 <template>
-  <section class="pillars section">
+  <section class="section section--band">
     <div class="container">
-      <header class="section-header fade-in">
-        <span class="section-label">Why Logiforma</span>
-        <h2 class="section-title">Built on three pillars.</h2>
-        <p class="section-subtitle">
-          We engineer for reliability, performance and clarity — so your team can focus on the work that matters.
-        </p>
-      </header>
-      <div class="pillar-grid">
-        <article
+      <SectionHeader eyebrow="Why Logiforma" title="Built on three pillars." class="fade-in">
+        We engineer for reliability, performance and clarity — so your team can focus on the work
+        that matters.
+      </SectionHeader>
+
+      <div class="lf-cols lf-cols--3">
+        <FeatureCard
           v-for="(p, i) in pillars"
           :key="p.title"
-          class="pillar-card fade-in"
+          :num="`0${i + 1}`"
+          :title="p.title"
+          class="fade-in"
           :style="{ transitionDelay: `${i * 0.08}s` }"
         >
-          <span class="pillar-num">0{{ i + 1 }}</span>
-          <h3 class="pillar-title">{{ p.title }}</h3>
-          <p class="pillar-desc">{{ p.desc }}</p>
-        </article>
+          {{ p.desc }}
+        </FeatureCard>
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-.section-header {
-  text-align: center;
-  max-width: 720px;
-  margin: 0 auto 56px;
-}
-.section-header .section-subtitle { margin: 0 auto; }
-
-.pillars { background: var(--color-bg-soft); }
-
-.pillar-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.pillar-card {
-  padding: 32px 28px;
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  transition: border-color var(--transition), transform var(--transition);
-}
-
-.pillar-card:hover {
-  border-color: var(--color-border-strong);
-  transform: translateY(-2px);
-}
-
-.pillar-num {
-  display: inline-block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--color-accent);
-  margin-bottom: 16px;
-  letter-spacing: 0.05em;
-}
-
-.pillar-title {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--color-text);
-  margin-bottom: 8px;
-}
-
-.pillar-desc {
-  font-size: 0.9375rem;
-  color: var(--color-text-muted);
-  line-height: 1.65;
-}
-
-@media (max-width: 880px) {
-  .pillar-grid { grid-template-columns: 1fr; }
-}
-</style>

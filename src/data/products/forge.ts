@@ -5,8 +5,6 @@ export const forge: ProductDetail = {
     slug: "/products/forge",
     eyebrow: "Bespoke Solutions",
     name: "Forge",
-    accent: "#e11d48",
-    accentSoft: "#ffe4e6",
     glyph: "Fg",
     formerly: "Custom-built products, operated on our cloud",
     tagline: "Your product, your business meets with our engineers, our cloud.",

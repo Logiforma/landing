@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SectionHeader from '@/components/shared/SectionHeader.vue'
+
 const approach = [
   'Map your existing business workflows.',
   'Identify inefficiencies and bottlenecks.',
@@ -10,76 +12,65 @@ const approach = [
 <template>
   <section class="section">
     <div class="container">
-      <div class="two-col">
-        <div class="col-content fade-in">
-          <span class="section-label">Our Approach</span>
-          <h2 class="section-title">Process-first methodology.</h2>
-          <p class="body-text">
-            We understand your business before writing a line of code. The result: solutions
-            that are technically robust and practically effective.
+      <div class="lf-two-col">
+        <div class="fade-in">
+          <SectionHeader eyebrow="Our Approach" title="Process-first methodology." align="start" />
+          <p class="body">
+            We understand your business before writing a line of code. The result: solutions that
+            are technically robust and practically effective.
           </p>
         </div>
-        <div class="col-content fade-in">
-          <ol class="approach-list">
-            <li v-for="(step, i) in approach" :key="i" class="approach-item">
-              <span class="approach-num">{{ i + 1 }}</span>
-              <span>{{ step }}</span>
-            </li>
-          </ol>
-        </div>
+        <ol class="lf-approach fade-in">
+          <li v-for="(step, i) in approach" :key="i" class="body lf-approach__item">
+            <span class="num lf-approach__num">{{ i + 1 }}</span>
+            <span>{{ step }}</span>
+          </li>
+        </ol>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.two-col {
+.lf-two-col {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 64px;
+  gap: var(--sp-56);
   align-items: start;
 }
 
-.body-text {
-  font-size: 1rem;
-  color: var(--color-text-muted);
-  line-height: 1.75;
-  margin-bottom: 16px;
-}
-
-.approach-list {
+.lf-approach {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--sp-12);
 }
 
-.approach-item {
+.lf-approach__item {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 18px 22px;
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  font-size: 0.95rem;
-  color: var(--color-text-secondary);
+  gap: var(--sp-16);
+  padding: var(--sp-16) var(--sp-20);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--el-rest);
 }
 
-.approach-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.lf-approach__num {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
   width: 30px;
   height: 30px;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  flex-shrink: 0;
+  border-radius: var(--r-pill);
+  background: var(--accent-tint);
+  color: var(--accent);
 }
 
 @media (max-width: 880px) {
-  .two-col { grid-template-columns: 1fr; gap: 40px; }
+  .lf-two-col {
+    grid-template-columns: 1fr;
+    gap: var(--sp-40);
+  }
 }
 </style>
