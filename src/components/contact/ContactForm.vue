@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { nextTick, reactive, ref, watch } from 'vue'
 import {
   EcoButton,
   EcoCard,
@@ -56,8 +56,15 @@ for (const field of ['name', 'email', 'product', 'message'] as const) {
   )
 }
 
-function handleSubmit() {
-  if (!validate()) return
+const formEl = ref<HTMLFormElement | null>(null)
+
+async function handleSubmit() {
+  if (!validate()) {
+    // Like native validation did: take the user to the first field to fix.
+    await nextTick()
+    formEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    return
+  }
   // Replace with API integration when backend is ready
   submitted.value = true
 }
@@ -72,7 +79,7 @@ function handleSubmit() {
       text="Thanks for reaching out. We’ll get back to you within 24 hours."
       as="h3"
     />
-    <form v-else novalidate @submit.prevent="handleSubmit">
+    <form v-else ref="formEl" novalidate @submit.prevent="handleSubmit">
       <EcoFieldGrid first>
         <EcoTextField
           v-model="form.name"
