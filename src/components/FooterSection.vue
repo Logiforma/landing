@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import RouteLink from '@/components/shared/RouteLink.vue'
 
 const currentYear = new Date().getFullYear()
 
@@ -23,152 +24,131 @@ const links = {
 </script>
 
 <template>
-  <footer class="footer">
+  <footer class="lf-footer">
     <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <RouterLink to="/" class="footer-logo-link">
+      <div class="lf-footer__grid">
+        <div class="lf-footer__brand">
+          <RouterLink to="/">
             <img
               src="/logo-transparent/Logo%20-%20Text%20-%20Light.png"
               alt="Logiforma"
-              class="footer-logo"
+              class="lf-footer__logo"
             />
           </RouterLink>
-          <p class="footer-desc">
-            A unified platform for the business applications that power modern enterprises —
-            from schools to supply chains.
+          <p class="body-sm">
+            A unified platform for the business applications that power modern enterprises — from
+            schools to supply chains.
           </p>
-          <address class="footer-address">
+          <address class="caption lf-footer__address">
             Logiforma Private Limited,<br />
             WeWork — Manyata Redwood, 9th Floor, Block D3,<br />
             Manyata Tech Park, Bangalore — 560045, Karnataka, India
           </address>
         </div>
 
-        <div class="footer-col">
-          <h4 class="footer-heading">Products</h4>
-          <ul>
+        <div>
+          <h4 class="eyebrow lf-footer__heading">Products</h4>
+          <ul class="lf-footer__links">
             <li v-for="link in links.products" :key="link.name">
-              <RouterLink :to="link.path" class="footer-link">{{ link.name }}</RouterLink>
+              <RouteLink :to="link.path">{{ link.name }}</RouteLink>
             </li>
           </ul>
         </div>
 
-        <div class="footer-col">
-          <h4 class="footer-heading">Company</h4>
-          <ul>
+        <div>
+          <h4 class="eyebrow lf-footer__heading">Company</h4>
+          <ul class="lf-footer__links">
             <li v-for="link in links.company" :key="link.name">
-              <RouterLink :to="link.path" class="footer-link">{{ link.name }}</RouterLink>
+              <RouteLink :to="link.path">{{ link.name }}</RouteLink>
             </li>
           </ul>
         </div>
 
-        <div class="footer-col">
-          <h4 class="footer-heading">Legal</h4>
-          <ul>
+        <div>
+          <h4 class="eyebrow lf-footer__heading">Legal</h4>
+          <ul class="lf-footer__links">
             <li v-for="link in links.legal" :key="link.name">
-              <RouterLink :to="link.path" class="footer-link">{{ link.name }}</RouterLink>
+              <RouteLink :to="link.path">{{ link.name }}</RouteLink>
             </li>
           </ul>
         </div>
       </div>
 
-      <div class="footer-bottom">
+      <div class="caption lf-footer__bottom">
         <p>&copy; {{ currentYear }} Logiforma. All rights reserved.</p>
-        <p class="compliance">GDPR &amp; DPDP compliant</p>
+        <p>GDPR &amp; DPDP compliant</p>
       </div>
     </div>
   </footer>
 </template>
 
 <style scoped>
-.footer {
-  border-top: 1px solid var(--color-border);
-  padding: 72px 0 32px;
-  background: var(--color-bg-soft);
+.lf-footer {
+  border-top: 1px solid var(--border);
+  padding: var(--sp-80) 0 var(--sp-32);
+  background: var(--surface);
 }
 
-.footer-grid {
+.lf-footer__grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr;
-  gap: 48px;
-  margin-bottom: 56px;
+  gap: var(--sp-40);
+  margin-bottom: var(--sp-56);
 }
 
-.footer-brand {
+.lf-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
   max-width: 360px;
 }
 
-.footer-logo {
+.lf-footer__logo {
   height: 28px;
   width: auto;
-  margin-bottom: 20px;
 }
 
-.footer-desc {
-  font-size: 0.9375rem;
-  color: var(--color-text-muted);
-  line-height: 1.7;
-  margin-bottom: 20px;
-}
-
-.footer-address {
+.lf-footer__address {
   font-style: normal;
-  font-size: 0.8125rem;
-  color: var(--color-text-dim);
-  line-height: 1.7;
 }
 
-.footer-heading {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--color-text);
-  margin-bottom: 18px;
+.lf-footer__heading {
+  margin-bottom: var(--sp-16);
 }
 
-.footer-col ul {
+.lf-footer__links {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--sp-12);
 }
 
-.footer-link {
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
-  transition: color var(--transition);
-}
-
-.footer-link:hover { color: var(--color-text); }
-
-.footer-bottom {
+.lf-footer__bottom {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 24px;
-  border-top: 1px solid var(--color-border);
-  font-size: 0.8125rem;
-  color: var(--color-text-dim);
-}
-
-.compliance {
-  font-weight: 500;
+  gap: var(--sp-8);
+  padding-top: var(--sp-24);
+  border-top: 1px solid var(--border);
 }
 
 @media (max-width: 880px) {
-  .footer-grid {
+  .lf-footer__grid {
     grid-template-columns: 1fr 1fr;
-    gap: 40px 32px;
   }
-  .footer-brand { grid-column: 1 / -1; max-width: 100%; }
+
+  .lf-footer__brand {
+    grid-column: 1 / -1;
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 520px) {
-  .footer-grid { grid-template-columns: 1fr; }
-  .footer-bottom {
+  .lf-footer__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lf-footer__bottom {
     flex-direction: column;
-    gap: 8px;
     text-align: center;
   }
 }
