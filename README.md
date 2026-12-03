@@ -12,6 +12,8 @@ Workforce, Nexus and Forge — along with pricing, company and contact pages.
 ## Tech stack
 
 - **Vue 3** (Composition API, `<script setup>`) + **TypeScript**
+- **[vue-ecosphere](https://ecosphere.dev/)** — the Logiforma design system and the
+  only UI system here (see [UI](#ui) below)
 - **Vite** for the dev server and production bundling
 - **vue-router** for client-side routing
 - **ESLint** + **oxlint** / **oxfmt** for linting and formatting
@@ -21,15 +23,17 @@ Workforce, Nexus and Forge — along with pricing, company and contact pages.
 
 ```
 src/
-  App.vue                 # Root layout (NavBar + <RouterView> + FooterSection)
-  main.ts                 # App bootstrap + router mount
+  App.vue                 # Root layout (NavBar + <RouterView> + FooterSection + EcoToaster)
+  main.ts                 # App bootstrap: router, Ecosphere plugin, styles
+  assets/main.css         # Layout glue only (page width, section rhythm, reveal)
   router/                 # Routes and per-route SEO meta
-  data/products.ts        # Single source of truth for the product suite
+  data/products/          # Single source of truth for the product suite
   components/
-    NavBar.vue            # Top nav + products dropdown
+    NavBar.vue            # Top bar: products menu (EcoMenu), mobile drawer (EcoDrawer)
     FooterSection.vue     # Site footer
     ProductPage.vue       # Data-driven product detail template
-    ProductIcon.vue       # Per-product graphical SVG icons
+    ProductIcon.vue       # Per-product RemixIcon (map in productIcons.ts)
+    shared/               # Marketing composites built from Eco components and tokens
   views/
     HomeView.vue          # Landing page
     ProductsView.vue      # Product suite overview (bento grid)
@@ -43,10 +47,33 @@ scripts/
   generate-sitemap.ts     # Emits dist/sitemap.xml after build
 ```
 
-Products are defined once in [`src/data/products.ts`](src/data/products.ts).
+Products are defined once in [`src/data/products/`](src/data/products/).
 Adding a product there flows automatically into the home grid, products page,
 pricing summary and navigation — you only need to add a route and a
 `views/products/*View.vue` wrapper.
+
+## UI
+
+Every screen is built from [`vue-ecosphere`](https://www.npmjs.com/package/vue-ecosphere)
+(registered globally in `main.ts`, with `vue-ecosphere/styles.css` imported before
+`assets/main.css`) in Ecosphere's own look: its fonts, colours and icons (RemixIcon) ship
+with the package, so there are no font CDN links, brand colour variables or other UI kits.
+
+- Use Eco components for generic UI (buttons, cards, fields, menus, drawers, disclosures,
+  badges, KPIs, toasts). Import them per file so they are type-checked.
+- Use Ecosphere's type classes (`display-1/2/3`, `eyebrow`, `subhead`, `body`, `body-sm`,
+  `caption`, `num`) and tokens (`var(--accent)`, `var(--sp-24)`, `var(--r-md)`…). Never
+  hard-code colours, fonts, shadows or radii; app CSS is layout glue only.
+- Marketing composites (page heroes, section headers, product cards, bento illustrations,
+  pricing) live in `src/components/shared/` and the page folders, built from Eco parts.
+- App classes take an `lf-` prefix: `vue-ecosphere/styles.css` styles many short global
+  class names (`.hero`, `.card`, `.plan`, `.tag`…), and scoped styles do not protect you.
+- `shared/RouteButton.vue` and `shared/RouteLink.vue` wrap EcoButton / EcoLink in
+  RouterLink until vue-ecosphere ships the router-aware `to` prop
+  ([#17](https://github.com/bacon-delight/vue-ecosphere/pull/17),
+  [#19](https://github.com/bacon-delight/vue-ecosphere/pull/19)); then use `<EcoButton :to>`.
+- If Ecosphere lacks something, add it to vue-ecosphere and release it rather than
+  hand-rolling it here.
 
 ## Getting started
 
@@ -73,6 +100,15 @@ npm run build
 ```sh
 npm run preview
 ```
+
+### Test
+
+```sh
+npm test
+```
+
+`tests/products.spec.ts` checks the product data; `tests/pages.spec.ts` renders every
+route with Ecosphere and fails on any Vue warning.
 
 ### Lint and format
 
