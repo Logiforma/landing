@@ -1,143 +1,133 @@
 name: Deploy Landing
 
-# Builds the Vite marketing site and deploys it to the S3 bucket + CloudFront
-# distribution that Atlas provisions. Nothing in this workflow creates AWS
-# resources — infra lives in Logiforma/atlas, discovery is via the SSM
-# contract Atlas publishes under /logiforma/<env>/landing/*.
-
 on:
   push:
     branches: [dev, main]
   pull_request:
+  # A manual redeploy uses the selected branch, just like a push.
   workflow_dispatch:
-    inputs:
-      environment:
-        description: "Environment to deploy"
-        required: true
-        type: choice
-        options:
-          - dev
-          - prod
+
+permissions:
+  contents: read
 
 concurrency:
   group: deploy-landing-${{ github.ref }}
-  cancel-in-progress: true
-
-permissions:
-  id-token: write # OIDC — assume the Atlas landing-deployer role
-  contents: read
-
-env:
-  AWS_REGION: ap-south-1 # matches the Atlas terragrunt unit path
+  # Let a running publish finish its invalidation before starting the next.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Credential-less unit tests — run on PRs too; deploys require them green.
-  test:
-    name: Test
+  build:
+    name: Test and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
-      - name: Install dependencies
-        run: npm install
-      - name: Run tests
-        run: npm test
-
-  determine-environment:
-    name: Determine Environment
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    outputs:
-      environment: ${{ steps.env.outputs.environment }}
-    steps:
-      - name: Determine environment
-        id: env
-        run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            ENV="${{ github.event.inputs.environment }}"
-          else
-            case "${{ github.ref }}" in
-              refs/heads/dev)  ENV=dev ;;
-              refs/heads/main) ENV=prod ;;
-              *) echo "Error: unsupported branch ${{ github.ref }}"; exit 1 ;;
-            esac
-          fi
-          echo "environment=$ENV" >> "$GITHUB_OUTPUT"
-          echo "Deploying to: $ENV"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: landing
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
 
   deploy:
-    name: Deploy to ${{ needs.determine-environment.outputs.environment }}
-    needs: [determine-environment, test]
-    if: github.event_name != 'pull_request'
+    needs: build
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
-    environment: ${{ needs.determine-environment.outputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'PROD' || 'dev' }}
+      url: ${{ steps.contract.outputs.url }}
     env:
-      ENVIRONMENT: ${{ needs.determine-environment.outputs.environment }}
+      ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
+      AWS_REGION: ap-south-1
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/download-artifact@v4
         with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build site
-        run: npm run build
-
+          name: landing
+          path: dist
+      - name: Check site files
+        run: |
+          test -s dist/index.html
+          test -s dist/sitemap.xml
+          test -d dist/assets
+      - name: Require the dedicated Landing role
+        env:
+          ROLE: ${{ secrets.AWS_ROLE_ARN }}
+        run: |
+          if [[ ! "$ROLE" =~ ^arn:aws:iam::[0-9]{12}:role/logiforma-landing-deployer-${ENVIRONMENT}$ ]]; then
+            echo "::error::Configure AWS_ROLE_ARN with the dedicated Landing role for ${ENVIRONMENT}."
+            exit 1
+          fi
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          allowed-account-ids: ${{ env.ENVIRONMENT == 'prod' && '515700404424' || '432417416277' }}
           aws-region: ${{ env.AWS_REGION }}
-
       - name: Read Atlas SSM contract
         id: contract
         run: |
-          BUCKET=$(aws ssm get-parameter \
-            --name "/logiforma/${ENVIRONMENT}/landing/bucket" \
-            --query 'Parameter.Value' --output text)
-          DIST_ID=$(aws ssm get-parameter \
-            --name "/logiforma/${ENVIRONMENT}/landing/cloudfront-distribution" \
-            --query 'Parameter.Value' --output text)
-
-          if [[ -z "$BUCKET" || -z "$DIST_ID" ]]; then
-            echo "::error::Missing SSM contract for env=${ENVIRONMENT}. Deploy Atlas first."
+          set -euo pipefail
+          prefix="/logiforma/${ENVIRONMENT}/landing"
+          bucket=$(aws ssm get-parameter --name "$prefix/bucket" --query Parameter.Value --output text)
+          dist_id=$(aws ssm get-parameter --name "$prefix/cloudfront-distribution" --query Parameter.Value --output text)
+          if [[ "$bucket" != "logiforma-landing-${ENVIRONMENT}" || ! "$dist_id" =~ ^E[A-Z0-9]+$ ]]; then
+            echo "::error::Unexpected Landing deployment target under $prefix"
             exit 1
           fi
-
-          echo "bucket=$BUCKET" >> "$GITHUB_OUTPUT"
-          echo "distribution_id=$DIST_ID" >> "$GITHUB_OUTPUT"
-          echo "Resolved bucket=$BUCKET  distribution=$DIST_ID"
-
-      - name: Sync dist/ to S3
+          echo "bucket=$bucket" >> "$GITHUB_OUTPUT"
+          echo "distribution_id=$dist_id" >> "$GITHUB_OUTPUT"
+          url=https://logiforma.dev
+          if [[ "$ENVIRONMENT" == prod ]]; then
+            url=$(aws ssm get-parameter --name "$prefix/site-url" --query Parameter.Value --output text)
+            if [[ "$url" != https://logiforma.com && ! "$url" =~ ^https://d[a-z0-9]+\.cloudfront\.net$ ]]; then
+              echo "::error::Unexpected production site URL"
+              exit 1
+            fi
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Publish assets before HTML
         env:
           BUCKET: ${{ steps.contract.outputs.bucket }}
         run: |
-          # Hashed assets (Vite emits fingerprinted files under /assets/) can
-          # be cached forever; everything else — index.html, sitemap.xml,
-          # robots.txt, /public/ passthroughs — must revalidate every request.
-          aws s3 sync dist/ "s3://${BUCKET}" --delete \
-            --exclude "assets/*" \
-            --cache-control "public, max-age=0, must-revalidate" \
-            --no-progress
-
+          set -euo pipefail
+          # Retain old hashed chunks for tabs still running the previous release.
           aws s3 sync dist/assets/ "s3://${BUCKET}/assets/" \
-            --cache-control "public, max-age=31536000, immutable" \
-            --no-progress
-
-          echo "Deployed to s3://${BUCKET}"
-
+            --cache-control "public, max-age=31536000, immutable" --no-progress
+          aws s3 sync dist/ "s3://${BUCKET}/" --delete \
+            --exclude "assets/*" --exclude "index.html" \
+            --cache-control "public, max-age=0, must-revalidate" --no-progress
+          aws s3 cp dist/index.html "s3://${BUCKET}/index.html" \
+            --cache-control "public, max-age=0, must-revalidate" --no-progress
       - name: Invalidate CloudFront cache
         env:
           DIST_ID: ${{ steps.contract.outputs.distribution_id }}
         run: |
-          aws cloudfront create-invalidation \
-            --distribution-id "$DIST_ID" \
-            --paths "/*" \
-            --output text
-          echo "CloudFront cache invalidated ($DIST_ID)"
+          aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*"
+      - name: Verify the published HTML through CloudFront
+        env:
+          SITE: ${{ steps.contract.outputs.url }}
+        run: |
+          for attempt in {1..24}; do
+            if curl -fsS --max-time 10 "$SITE/" -o "$RUNNER_TEMP/site.html" &&
+              cmp -s dist/index.html "$RUNNER_TEMP/site.html"; then
+              echo "Verified $SITE/"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::CloudFront did not serve the built index.html at $SITE/"
+          exit 1

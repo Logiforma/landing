@@ -1,6 +1,6 @@
 # Logiforma — Landing
 
-The public marketing website for Logiforma (**logiforma.dev**). A Vue 3 + Vite
+The public marketing website for Logiforma (**logiforma.com** in production, **logiforma.dev** in development). A Vue 3 + Vite
 single-page app that presents the product suite — Campus, ChannelPilot,
 Workforce, Nexus and Forge — along with pricing, company and contact pages.
 
@@ -126,18 +126,24 @@ tracked branch builds and ships the site:
 | Branch | Environment |
 | ------ | ----------- |
 | `dev`  | `dev`       |
-| `main` | `prod`      |
+| `main` | `PROD`      |
 
 This repo **does not create any AWS resources**. Infrastructure (the S3 bucket,
 CloudFront distribution, ACM certificate, Cloudflare DNS and the OIDC deploy
 role) is owned by the `Logiforma/atlas` repository. The workflow:
 
-1. Assumes the Atlas `landing-deployer` role via GitHub OIDC.
-2. Reads the bucket and distribution ID from the Atlas SSM contract at
+1. Runs `npm ci`, tests and the build without AWS credentials. Pull requests stop here.
+2. Downloads that build in the deployment job and assumes the Atlas `landing-deployer` role via GitHub OIDC.
+3. Reads the bucket, distribution ID and production URL from the Atlas SSM contract at
    `/logiforma/<env>/landing/*`.
-3. Syncs `dist/` to S3 (immutable caching for fingerprinted `assets/`,
+4. Uploads fingerprinted assets first and publishes `index.html` last (immutable caching for fingerprinted `assets/`,
    revalidate-always for `index.html` and other files).
-4. Invalidates the CloudFront cache.
+5. Invalidates the CloudFront cache and verifies that the site serves this build's HTML.
+
+Manual deployments use the selected branch. Only `main` and `dev` may deploy.
+During the first production rollout, Atlas supplies a CloudFront preview URL
+until the domain handoff is complete. See the
+[Atlas rollout guide](https://github.com/Logiforma/atlas/blob/main/docs/LANDING_PRODUCTION.md).
 
 Atlas must be deployed for the target environment **before** the first Landing
 deploy, and the environment's `AWS_ROLE_ARN` secret must point at the Atlas
