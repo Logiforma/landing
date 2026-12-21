@@ -2,10 +2,11 @@
 import { computed } from 'vue'
 import { EcoPlanCard, EcoButton } from 'vue-ecosphere'
 import type { PricingPlan } from '@/data/products/types'
+import { signupUrl } from '@/data/links'
 
 type BillingCycle = 'monthly' | 'quarterly' | 'yearly'
 
-const props = defineProps<{ plan: PricingPlan; cycle: BillingCycle; suffix: string }>()
+const props = defineProps<{ plan: PricingPlan; cycle: BillingCycle; suffix: string; signup?: string }>()
 
 function formatPrice(n: number): string {
   if (n < 100 && !Number.isInteger(n)) return `$${n.toFixed(2)}`
@@ -38,7 +39,15 @@ const period = computed(() =>
     :picked="plan.highlighted"
   >
     <template #action>
-      <EcoButton to="/contact" :variant="plan.highlighted ? 'primary' : 'secondary'" wide>
+      <EcoButton
+        v-if="signup"
+        :href="signupUrl(signup)"
+        :variant="plan.highlighted ? 'primary' : 'secondary'"
+        wide
+      >
+        Start a project
+      </EcoButton>
+      <EcoButton v-else to="/contact" :variant="plan.highlighted ? 'primary' : 'secondary'" wide>
         {{ plan.ctaLabel || 'Get started' }}
       </EcoButton>
     </template>

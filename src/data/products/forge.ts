@@ -6,6 +6,7 @@ export const forge: ProductDetail = {
     eyebrow: "Bespoke Solutions",
     name: "Forge",
     glyph: "Fg",
+    signup: "forge",
     formerly: "Custom-built products, operated on our cloud",
     tagline: "Your product, your business meets with our engineers, our cloud.",
     shortDesc:
