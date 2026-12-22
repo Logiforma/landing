@@ -6,10 +6,12 @@ import {
   EcoEmailField,
   EcoEmptyState,
   EcoFieldGrid,
+  EcoNotice,
   EcoSelect,
   EcoTextField,
   EcoTextarea,
 } from 'vue-ecosphere'
+import { sendEnquiry, type SendResult } from '@/data/contact'
 
 const form = reactive({
   name: '',
@@ -17,6 +19,7 @@ const form = reactive({
   company: '',
   product: null as string | null,
   message: '',
+  leaveEmpty: '',
 })
 
 const productOptions = [
@@ -31,6 +34,15 @@ const productOptions = [
 type Field = 'name' | 'email' | 'product' | 'message'
 const errors = reactive<Partial<Record<Field, string>>>({})
 const submitted = ref(false)
+const sending = ref(false)
+const problem = ref('')
+
+const PROBLEMS: Record<Exclude<SendResult, 'sent'>, string> = {
+  invalid: 'Please check your name, email address and message, then send it again.',
+  busy: 'We have had a lot of messages in the last hour. Please try again later.',
+  failed: 'Please check your connection and try again in a moment.',
+}
+const MESSAGE_MAX = 5000
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -42,7 +54,11 @@ function validate(): boolean {
       ? undefined
       : 'Enter an address like you@company.com.'
   errors.product = form.product ? undefined : 'Choose the product you are interested in.'
-  errors.message = form.message.trim() ? undefined : 'Tell us about your project or challenge.'
+  errors.message = !form.message.trim()
+    ? 'Tell us about your project or challenge.'
+    : form.message.trim().length > MESSAGE_MAX
+      ? `Keep your message under ${MESSAGE_MAX} characters.`
+      : undefined
   return !errors.name && !errors.email && !errors.product && !errors.message
 }
 
@@ -59,14 +75,26 @@ for (const field of ['name', 'email', 'product', 'message'] as const) {
 const formEl = ref<HTMLFormElement | null>(null)
 
 async function handleSubmit() {
+  if (sending.value) return
+  problem.value = ''
   if (!validate()) {
     // Like native validation did: take the user to the first field to fix.
     await nextTick()
     formEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
     return
   }
-  // Replace with API integration when backend is ready
-  submitted.value = true
+  sending.value = true
+  const result = await sendEnquiry({
+    name: form.name.trim(),
+    email: form.email.trim(),
+    company: form.company.trim(),
+    product: form.product!,
+    message: form.message.trim(),
+    leave_empty: form.leaveEmpty,
+  })
+  sending.value = false
+  if (result === 'sent') submitted.value = true
+  else problem.value = PROBLEMS[result]
 }
 </script>
 
@@ -120,8 +148,27 @@ async function handleSubmit() {
         required
         :error="errors.message"
       />
+      <!-- People never see or reach this field; a script that fills in every field does. -->
+      <div class="lf-contact-form__trap" aria-hidden="true">
+        <input
+          v-model="form.leaveEmpty"
+          type="text"
+          name="leave_empty"
+          tabindex="-1"
+          autocomplete="off"
+        />
+      </div>
       <div class="lf-contact-form__submit">
-        <EcoButton type="submit" variant="primary" wide>Send message</EcoButton>
+        <EcoNotice
+          v-if="problem"
+          class="lf-contact-form__problem"
+          tone="danger"
+          role="alert"
+          title="Your message was not sent"
+        >
+          {{ problem }} What you wrote is still here.
+        </EcoNotice>
+        <EcoButton type="submit" variant="primary" wide :loading="sending">Send message</EcoButton>
       </div>
     </form>
   </EcoCard>
@@ -130,5 +177,17 @@ async function handleSubmit() {
 <style scoped>
 .lf-contact-form__submit {
   margin-top: var(--sp-24);
+}
+
+.lf-contact-form__problem {
+  margin-bottom: var(--sp-16);
+}
+
+.lf-contact-form__trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 </style>

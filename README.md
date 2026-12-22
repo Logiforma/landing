@@ -2,7 +2,7 @@
 
 The public marketing site at [logiforma.com](https://logiforma.com): the product suite (Campus,
 ChannelPilot, Workforce, Nexus and Forge), pricing, company, contact and legal pages. It is a static
-single-page app with no backend of its own.
+single-page app with no backend of its own; the contact form posts to Logiforma's login API.
 
 > Logiforma developers: start with the engineering guide on the [organisation page](https://github.com/Logiforma) (visible to members).
 
@@ -30,6 +30,7 @@ The home, pricing and product pages read `src/data/products/`. The rest is liste
 2. Add a view in `src/views/products/` and a route with its meta.
 3. Add it to `src/components/NavBar.vue`, `src/components/FooterSection.vue`,
    `src/components/productIcons.ts` and the options in `src/components/contact/ContactForm.vue`.
+   The API must accept the new option first.
 4. Add an illustration in `src/components/products/art/` and an entry in
    `src/components/products/BentoGrid.vue`.
 5. Add the page to `scripts/generate-sitemap.ts` and the product to `tests/products.spec.ts`.
@@ -57,7 +58,8 @@ npm run build     # type-check, build, sitemap
 npm run preview   # serve the production build
 ```
 
-No environment variables are needed.
+No environment variables are needed. `VITE_AUTH_API_URL` points the contact form at another API; from
+`localhost` the deployed one refuses it, and the form says the message was not sent.
 
 ## Test and lint
 
