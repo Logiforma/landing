@@ -1,150 +1,84 @@
-# Logiforma — Landing
+# Logiforma website
 
-The public marketing website for Logiforma (**logiforma.dev**). A Vue 3 + Vite
-single-page app that presents the product suite — Campus, ChannelPilot,
-Workforce, Nexus and Forge — along with pricing, company and contact pages.
+The public marketing site at [logiforma.com](https://logiforma.com): the product suite (Campus,
+ChannelPilot, Workforce, Nexus and Forge), pricing, company, contact and legal pages. It is a static
+single-page app with no backend of its own.
 
-## Short description
+> Logiforma developers: start with the engineering guide on the [organisation page](https://github.com/Logiforma) (visible to members).
 
-> Marketing site for the Logiforma platform, built with Vue 3 + Vite and
-> deployed to S3 + CloudFront via the Atlas infrastructure contract.
+## Where things are
 
-## Tech stack
+Vue 3 with TypeScript, Vite, Vue Router and [`vue-ecosphere`](https://ecosphere.dev), the only UI
+system.
 
-- **Vue 3** (Composition API, `<script setup>`) + **TypeScript**
-- **[vue-ecosphere](https://ecosphere.dev/)** — the Logiforma design system and the
-  only UI system here (see [UI](#ui) below)
-- **Vite** for the dev server and production bundling
-- **vue-router** for client-side routing
-- **ESLint** + **oxlint** / **oxfmt** for linting and formatting
-- Sitemap generated at build time from the route table
+| Path | What |
+|---|---|
+| `src/router/index.ts` | Routes, and the title and description of each page |
+| `src/data/products/` | Product copy, features and pricing, one file per product |
+| `src/views/` | One file per page; `views/products/` are thin wrappers over `ProductPage.vue` |
+| `src/components/ProductPage.vue` | The product page, built from the product data |
+| `src/components/shared/` | Marketing parts built from Ecosphere components and tokens |
+| `src/assets/main.css` | Layout only: page width, section rhythm, reveal |
+| `scripts/generate-sitemap.ts` | Writes `dist/sitemap.xml` after a build |
+| `index.html` | Default meta tags and structured data |
 
-## Project structure
+### Add a product
 
-```
-src/
-  App.vue                 # Root layout (NavBar + <RouterView> + FooterSection + EcoToaster)
-  main.ts                 # App bootstrap: router, Ecosphere plugin, styles
-  assets/main.css         # Layout glue only (page width, section rhythm, reveal)
-  router/                 # Routes and per-route SEO meta
-  data/products/          # Single source of truth for the product suite
-  components/
-    NavBar.vue            # Top bar: products menu (EcoMenu), mobile drawer (EcoDrawer)
-    FooterSection.vue     # Site footer
-    ProductPage.vue       # Data-driven product detail template
-    ProductIcon.vue       # Per-product RemixIcon (map in productIcons.ts)
-    shared/               # Marketing composites built from Eco components and tokens
-  views/
-    HomeView.vue          # Landing page
-    ProductsView.vue      # Product suite overview (bento grid)
-    PricingView.vue       # Cross-product pricing summary
-    AboutView.vue         # Company page
-    ContactView.vue       # Get a demo / contact
-    PrivacyView.vue       # Privacy policy
-    TermsView.vue         # Terms of service
-    products/             # Thin per-product wrappers over ProductPage
-scripts/
-  generate-sitemap.ts     # Emits dist/sitemap.xml after build
-```
+The home, pricing and product pages read `src/data/products/`. The rest is listed by hand:
 
-Products are defined once in [`src/data/products/`](src/data/products/).
-Adding a product there flows automatically into the home grid, products page,
-pricing summary and navigation — you only need to add a route and a
-`views/products/*View.vue` wrapper.
+1. Add the data file and include it in `src/data/products/index.ts`.
+2. Add a view in `src/views/products/` and a route with its meta.
+3. Add it to `src/components/NavBar.vue`, `src/components/FooterSection.vue`,
+   `src/components/productIcons.ts` and the options in `src/components/contact/ContactForm.vue`.
+4. Add an illustration in `src/components/products/art/` and an entry in
+   `src/components/products/BentoGrid.vue`.
+5. Add the page to `scripts/generate-sitemap.ts` and the product to `tests/products.spec.ts`.
 
-## UI
+## UI rules
 
-Every screen is built from [`vue-ecosphere`](https://www.npmjs.com/package/vue-ecosphere)
-(registered globally in `main.ts`, with `vue-ecosphere/styles.css` imported before
-`assets/main.css`) in Ecosphere's own look: its fonts, colours and icons (RemixIcon) ship
-with the package, so there are no font CDN links, brand colour variables or other UI kits.
+- Use Ecosphere components for generic UI, and import them in the file that uses them so their props
+  are type-checked.
+- Use Ecosphere's type classes (`display-1`, `eyebrow`, `body`…) and tokens (`var(--accent)`,
+  `var(--sp-24)`…). Never hard-code colours, fonts, shadows or radii, and add no font CDN links.
+- Prefix app classes with `lf-`. Ecosphere's stylesheet uses many short global names (`.hero`,
+  `.card`, `.plan`, `.tag`…), and scoped styles do not protect against them.
+- For internal links use the `to` prop: `<EcoButton to="/products">`, `<EcoLink to="/about">`.
+- If Ecosphere lacks something, add it to
+  [vue-ecosphere](https://github.com/bacon-delight/vue-ecosphere) and release it first.
 
-- Use Eco components for generic UI (buttons, cards, fields, menus, drawers, disclosures,
-  badges, KPIs, toasts). Import them per file so they are type-checked.
-- Use Ecosphere's type classes (`display-1/2/3`, `eyebrow`, `subhead`, `body`, `body-sm`,
-  `caption`, `num`) and tokens (`var(--accent)`, `var(--sp-24)`, `var(--r-md)`…). Never
-  hard-code colours, fonts, shadows or radii; app CSS is layout glue only.
-- Marketing composites (page heroes, section headers, product cards, bento illustrations,
-  pricing) live in `src/components/shared/` and the page folders, built from Eco parts.
-- App classes take an `lf-` prefix: `vue-ecosphere/styles.css` styles many short global
-  class names (`.hero`, `.card`, `.plan`, `.tag`…), and scoped styles do not protect you.
-- `shared/RouteButton.vue` and `shared/RouteLink.vue` wrap EcoButton / EcoLink in
-  RouterLink until vue-ecosphere ships the router-aware `to` prop
-  ([#17](https://github.com/bacon-delight/vue-ecosphere/pull/17),
-  [#19](https://github.com/bacon-delight/vue-ecosphere/pull/19)); then use `<EcoButton :to>`.
-- If Ecosphere lacks something, add it to vue-ecosphere and release it rather than
-  hand-rolling it here.
+## Run it locally
 
-## Getting started
-
-Requires Node `^20.19.0 || >=22.12.0`.
+Node `^20.19.0 || >=22.12.0`.
 
 ```sh
 npm install
+npm run dev       # http://localhost:5173
+npm run build     # type-check, build, sitemap
+npm run preview   # serve the production build
 ```
 
-### Develop (hot reload)
+No environment variables are needed.
+
+## Test and lint
 
 ```sh
-npm run dev
+npm test          # vitest
+npm run lint      # oxlint, then ESLint; both fix files in place
+npm run format    # oxfmt on src/
 ```
 
-### Type-check, build and generate the sitemap
+`tests/pages.spec.ts` renders every route and fails on any Vue warning, or if a page does not have
+exactly one `display-1` heading. `tests/products.spec.ts` checks the product data. CI runs the tests
+and the build, not the linters.
 
-```sh
-npm run build
-```
+## Deploy
 
-### Preview the production build
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs the tests on every pull request,
+and tests, builds and deploys on every push to `dev` or `main`.
 
-```sh
-npm run preview
-```
+- **Pushing to `main` publishes logiforma.com.** Pushing to `dev` publishes the development site.
+- **`main` has a newer version of this workflow than `dev`.** Keep `main`'s version when you merge the two.
 
-### Test
+## Keep this current
 
-```sh
-npm test
-```
-
-`tests/products.spec.ts` checks the product data; `tests/pages.spec.ts` renders every
-route with Ecosphere and fails on any Vue warning.
-
-### Lint and format
-
-```sh
-npm run lint
-npm run format
-```
-
-## Deployment
-
-Deployment is automated via GitHub Actions
-([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) — pushing to a
-tracked branch builds and ships the site:
-
-| Branch | Environment |
-| ------ | ----------- |
-| `dev`  | `dev`       |
-| `main` | `prod`      |
-
-This repo **does not create any AWS resources**. Infrastructure (the S3 bucket,
-CloudFront distribution, ACM certificate, Cloudflare DNS and the OIDC deploy
-role) is owned by the `Logiforma/atlas` repository. The workflow:
-
-1. Assumes the Atlas `landing-deployer` role via GitHub OIDC.
-2. Reads the bucket and distribution ID from the Atlas SSM contract at
-   `/logiforma/<env>/landing/*`.
-3. Syncs `dist/` to S3 (immutable caching for fingerprinted `assets/`,
-   revalidate-always for `index.html` and other files).
-4. Invalidates the CloudFront cache.
-
-Atlas must be deployed for the target environment **before** the first Landing
-deploy, and the environment's `AWS_ROLE_ARN` secret must point at the Atlas
-`logiforma-landing-deployer-<env>` role.
-
-## IDE setup
-
-[VS Code](https://code.visualstudio.com/) +
-[Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar)
-(disable Vetur). Type checking uses `vue-tsc` in place of `tsc`.
+If your change makes anything here wrong, fix this README in the same pull request.
