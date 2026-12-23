@@ -3,6 +3,8 @@
 The public marketing website for Logiforma (**logiforma.com** in production, **logiforma.dev** in development). A Vue 3 + Vite
 single-page app that presents the product suite — Campus, ChannelPilot,
 Workforce, Nexus and Forge — along with pricing, company and contact pages.
+It has no backend of its own; the contact form posts to Logiforma's login API, which must accept a
+product option before the form offers it.
 
 ## Short description
 
