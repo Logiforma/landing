@@ -5,3 +5,8 @@ export function authUrl(): string {
   if (host === 'localhost' || host === '127.0.0.1') return 'https://auth.logiforma.dev'
   return `https://auth.${host.replace(/^www\./, '')}`
 }
+
+/** Sign-up on the broker, carrying the product the visitor is signing up for. */
+export function signupUrl(product: string): string {
+  return `${authUrl()}/?view=signup&product=${product}`
+}

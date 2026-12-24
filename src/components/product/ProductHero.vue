@@ -2,6 +2,7 @@
 import { EcoButton, EcoTags, EcoLink } from 'vue-ecosphere'
 import type { ProductDetail } from '@/data/products/types'
 import PageHero from '@/components/shared/PageHero.vue'
+import { signupUrl } from '@/data/links'
 
 defineProps<{ product: ProductDetail }>()
 </script>
@@ -22,7 +23,12 @@ defineProps<{ product: ProductDetail }>()
     <p class="subhead fade-in">{{ product.tagline }}</p>
     <p class="body-sm lf-product-hero__desc fade-in">{{ product.longDesc }}</p>
     <div class="lf-product-hero__actions fade-in">
-      <EcoButton to="/contact" variant="primary">Get a demo</EcoButton>
+      <EcoButton v-if="product.signup" :href="signupUrl(product.signup)" variant="primary">
+        Start a project
+      </EcoButton>
+      <EcoButton to="/contact" :variant="product.signup ? 'secondary' : 'primary'">
+        Get a demo
+      </EcoButton>
       <EcoButton v-if="product.pricing" variant="secondary" href="#pricing">See pricing</EcoButton>
       <EcoButton v-else to="/pricing" variant="secondary">See pricing</EcoButton>
     </div>

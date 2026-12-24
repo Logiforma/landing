@@ -41,4 +41,6 @@ export interface ProductDetail {
   pricing?: ProductPricing;
   /** Short symbolic glyph (1–3 chars) used in product mark. */
   glyph: string;
+  /** Product id to sign up for in the portal; adds a "Start a project" entry point. */
+  signup?: string;
 }

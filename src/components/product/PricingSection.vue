@@ -51,6 +51,7 @@ const currentSuffix = computed(
           :plan="plan"
           :cycle="cycle"
           :suffix="currentSuffix"
+          :signup="product.signup"
           class="fade-in"
           :style="{ transitionDelay: `${i * 0.06}s` }"
         />
