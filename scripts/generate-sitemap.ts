@@ -14,6 +14,7 @@ const pages = [
   { path: "/products/channelpilot", changefreq: "monthly", priority: "0.8" },
   { path: "/products/workforce", changefreq: "monthly", priority: "0.8" },
   { path: "/products/nexus", changefreq: "monthly", priority: "0.8" },
+  { path: "/products/forge", changefreq: "monthly", priority: "0.8" },
   { path: "/pricing", changefreq: "monthly", priority: "0.8" },
   { path: "/contact", changefreq: "monthly", priority: "0.7" },
   { path: "/privacy", changefreq: "yearly", priority: "0.3" },

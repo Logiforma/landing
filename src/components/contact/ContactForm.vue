@@ -27,6 +27,7 @@ const productOptions = [
   { value: 'channelpilot', label: 'ChannelPilot (Infor M3)' },
   { value: 'workforce', label: 'Workforce (HR & people ops)' },
   { value: 'nexus', label: 'Nexus (data infrastructure)' },
+  { value: 'forge', label: 'Forge (custom builds)' },
   { value: 'multiple', label: 'Multiple / Platform' },
   { value: 'other', label: 'Something else' },
 ]

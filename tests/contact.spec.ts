@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Ecosphere, { EcoSelect } from 'vue-ecosphere'
 import ContactForm from '@/components/contact/ContactForm.vue'
+import { products } from '@/data/products'
 
 const fetchMock = vi.fn()
 
@@ -23,6 +24,13 @@ async function filled() {
 }
 
 describe('contact form', () => {
+  it('offers every product', () => {
+    const form = mount(ContactForm, { global: { plugins: [Ecosphere] } })
+    const offered = form.findComponent(EcoSelect).props('options').map((o) => (o as { value: string }).value)
+    expect(offered).toEqual(expect.arrayContaining(products.map((p) => p.id)))
+    form.unmount()
+  })
+
   it('sends the enquiry, then says so', async () => {
     fetchMock.mockResolvedValue({ status: 202 })
     const form = await filled()
