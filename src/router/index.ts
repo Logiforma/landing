@@ -12,7 +12,7 @@ const router = createRouter({
       meta: {
         title: "Logiforma — One platform for every business application",
         description:
-          "Logiforma is the unified platform behind Campus, ChannelPilot for Infor M3, Workforce and Nexus — built for modern enterprises.",
+          "Logiforma is the unified platform behind Campus, ChannelPilot for Infor M3, Workforce, Nexus and Forge — built for modern enterprises.",
       },
     },
     {

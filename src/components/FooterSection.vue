@@ -10,6 +10,7 @@ const links = {
     { name: 'ChannelPilot', path: '/products/channelpilot' },
     { name: 'Workforce', path: '/products/workforce' },
     { name: 'Nexus', path: '/products/nexus' },
+    { name: 'Forge', path: '/products/forge' },
   ],
   company: [
     { name: 'About', path: '/about' },
