@@ -27,10 +27,7 @@ It is registered in `src/main.ts`, and `vue-ecosphere/styles.css` is imported be
   radii, no font CDN links, no other UI kit; `main.css` stays layout glue.
 - Prefix app classes with `lf-`: Ecosphere styles short global class names (`.hero`,
   `.card`, `.plan`, `.step`, `.tag`…) and scoped styles do not protect against them.
-- `shared/RouteButton.vue` / `shared/RouteLink.vue` are workarounds until vue-ecosphere
-  releases router-aware `to` (bacon-delight/vue-ecosphere#17, #19); then switch to
-  `<EcoButton :to>` / `<EcoLink :to>` and delete them, together with the
-  `aria-current` rule in `nav/DesktopNav.vue`.
+- Links and buttons to a route use Ecosphere's `to` prop.
 - If Ecosphere lacks something, fix or add it upstream in vue-ecosphere, release, then use it.
 
 ## graphify
